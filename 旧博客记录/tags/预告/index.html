@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html
+  lang="zh-CN"
+  data-archive-shell="true"
+  data-archive-route="/tags/预告/"
+  data-archive-payload="/旧博客记录/secure-archive/pages/830cab1efe2d158efd3c9f2a8a3b10bffcfe80a368e1ecaecb1710ccfc10fe68.bin"
+  data-archive-salt="RH+ZCkvApxATqbGEMISqMg=="
+  data-archive-iterations="600000"
+  data-archive-hash="SHA-256"
+  data-archive-key-bits="256"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>旧博客记录解密中</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/旧博客记录/secure-archive/app.css" />
+    <script src="/旧博客记录/secure-archive/runtime.js" defer></script>
+  </head>
+  <body>
+    <main class="archive-shell">
+      <section class="shell-panel shell-panel--hero">
+        <p class="shell-kicker">Encrypted Archive</p>
+        <h1>旧博客记录已加密归档</h1>
+        <p class="shell-copy">
+          当前页面只保留了明文解密脚本和本页密文地址。输入密码后，浏览器会直接在本地解密并渲染这个页面。
+        </p>
+      </section>
+      <section class="shell-panel shell-panel--unlock">
+        <div id="archive-status" class="shell-status">正在准备当前页面的解密环境…</div>
+        <form id="archive-form" class="shell-form" autocomplete="off">
+          <label for="archive-password">访问密码</label>
+          <div class="shell-form-row">
+            <input id="archive-password" name="password" type="password" spellcheck="false" autocomplete="current-password" placeholder="输入旧博客访问密码" required />
+            <button id="archive-submit" type="submit">解密当前页</button>
+          </div>
+        </form>
+        <div class="shell-actions">
+          <button id="archive-clear" type="button" class="shell-secondary">清除已保存密钥</button>
+          <a class="shell-link" href="/">返回升级中首页</a>
+        </div>
+        <p class="shell-note">
+          只要浏览器里还保存着这个归档的解密密钥，后续访问其它旧页面会自动尝试直接解密，不需要重复输入密码。
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
