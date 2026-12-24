@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 720" role="img" aria-labelledby="title desc">
+  <title id="title">Ultrasonic gesture lab: approach, retreat and wave</title>
+  <desc id="desc">Three clean technical comic panels show a hand moving toward, away from, and across a NOTE4 e-paper device.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#eef3f8"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0c2038" flood-opacity=".14"/></filter>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#19a7d8"/></marker>
+    <marker id="arrowOrange" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#f08b3e"/></marker>
+    <marker id="arrowPurple" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12 Z" fill="#8861d8"/></marker>
+    <style>
+      .panel{fill:url(#bg);stroke:#d8e3ee;stroke-width:3}.label{font:700 28px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;letter-spacing:2px;fill:#17304b}.small{font:500 20px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#5d7185}.device{fill:#17283b;stroke:#0d1b2b;stroke-width:5}.screen{fill:#f7f4e9;stroke:#708092;stroke-width:3}.speaker{fill:#33b5d9}.hand{fill:#f3b88f;stroke:#9f654c;stroke-width:4}.line{fill:none;stroke-linecap:round;stroke-linejoin:round}.wave{fill:none;stroke:#19a7d8;stroke-width:7;opacity:.55;stroke-linecap:round}.spark{fill:#19a7d8;opacity:.7}
+    </style>
+  </defs>
+  <rect width="1440" height="720" fill="#ffffff"/>
+  <g transform="translate(28 28)">
+    <rect class="panel" width="440" height="664" rx="28"/>
+    <text class="label" x="36" y="58">APPROACH</text><text class="small" x="36" y="90">hand moves toward the NOTE4</text>
+    <g transform="translate(70 170)" filter="url(#shadow)">
+      <rect class="device" x="170" y="42" width="178" height="320" rx="18"/><rect class="screen" x="184" y="66" width="150" height="270" rx="5"/>
+      <path class="line" d="M208 112h102M208 132h74M208 288h82" stroke="#a2b2bd" stroke-width="4"/><circle class="speaker" cx="259" cy="51" r="7"/>
+      <path class="wave" d="M150 78q-45 55 0 110M126 60q-68 74 0 148M102 40q-90 92 0 188"/>
+      <path class="hand" d="M-8 310c-15-28-11-59 12-74l41-27c9-6 20 1 20 12v35l33-53c9-15 32-5 24 11l-20 42 37-34c13-12 31 5 18 18l-35 35 29-14c16-8 29 13 13 23l-45 29c-18 12-31 28-39 43-14 25-50 26-88-46z"/>
+      <path d="M30 338C80 318 96 277 112 239" class="line" stroke="#9f654c" stroke-width="4"/>
+      <path d="M38 230C93 188 131 156 184 143" class="line" stroke="#19a7d8" stroke-width="9" marker-end="url(#arrowBlue)"/>
+    </g>
+    <circle class="spark" cx="100" cy="540" r="7"/><circle class="spark" cx="122" cy="565" r="4"/><circle class="spark" cx="78" cy="572" r="4"/>
+  </g>
+  <g transform="translate(500 28)">
+    <rect class="panel" width="440" height="664" rx="28"/>
+    <text class="label" x="36" y="58">RETREAT</text><text class="small" x="36" y="90">hand moves away from the NOTE4</text>
+    <g transform="translate(70 170)" filter="url(#shadow)">
+      <rect class="device" x="170" y="42" width="178" height="320" rx="18"/><rect class="screen" x="184" y="66" width="150" height="270" rx="5"/>
+      <path class="line" d="M208 112h102M208 132h74M208 288h82" stroke="#a2b2bd" stroke-width="4"/><circle class="speaker" cx="259" cy="51" r="7"/>
+      <path class="wave" d="M150 78q-45 55 0 110M126 60q-68 74 0 148"/>
+      <path class="hand" d="M-8 310c-15-28-11-59 12-74l41-27c9-6 20 1 20 12v35l33-53c9-15 32-5 24 11l-20 42 37-34c13-12 31 5 18 18l-35 35 29-14c16-8 29 13 13 23l-45 29c-18 12-31 28-39 43-14 25-50 26-88-46z"/>
+      <path d="M42 245C13 204-8 170-47 141" class="line" stroke="#f08b3e" stroke-width="9" marker-end="url(#arrowOrange)"/>
+    </g>
+    <path d="M94 520q-28-22-52-3M112 550q-36-27-70-6" class="line" stroke="#f08b3e" stroke-width="6" opacity=".6"/>
+  </g>
+  <g transform="translate(972 28)">
+    <rect class="panel" width="440" height="664" rx="28"/>
+    <text class="label" x="36" y="58">WAVE</text><text class="small" x="36" y="90">single speaker/mic: no left/right claim</text>
+    <g transform="translate(70 170)" filter="url(#shadow)">
+      <rect class="device" x="170" y="42" width="178" height="320" rx="18"/><rect class="screen" x="184" y="66" width="150" height="270" rx="5"/>
+      <path class="line" d="M208 112h102M208 132h74M208 288h82" stroke="#a2b2bd" stroke-width="4"/><circle class="speaker" cx="259" cy="51" r="7"/>
+      <path class="wave" d="M150 78q-45 55 0 110M126 60q-68 74 0 148"/>
+      <path class="hand" d="M-8 310c-15-28-11-59 12-74l41-27c9-6 20 1 20 12v35l33-53c9-15 32-5 24 11l-20 42 37-34c13-12 31 5 18 18l-35 35 29-14c16-8 29 13 13 23l-45 29c-18 12-31 28-39 43-14 25-50 26-88-46z"/>
+      <path d="M-28 238C45 152 106 286 178 204C231 142 276 196 330 158" class="line" stroke="#8861d8" stroke-width="9" marker-end="url(#arrowPurple)"/>
+    </g>
+    <path d="M72 535q45-28 88 0M78 566q39-22 77 0" class="line" stroke="#8861d8" stroke-width="6" opacity=".6"/>
+  </g>
+</svg>

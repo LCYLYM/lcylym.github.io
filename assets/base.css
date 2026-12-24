@@ -1,0 +1,42 @@
+/* 三个版本共用的底：颜色、系统字体栈、线稿、视频开关。没有任何 @font-face。 */
+:root {
+  --paper: #F2ECE1; --terra: #B84B2A; --teal: #18424D; --ink: #1E201F; --mustard: #DFAC46; --moss: #6B7B68;
+  --serif: "Iowan Old Style", "Palatino Nova", Palatino, Georgia, "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --sans: "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --ease: cubic-bezier(.32, .72, 0, 1);
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { text-wrap: balance; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; background: none; border: 0; padding: 0; border-radius: 0; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--terra); outline-offset: 4px; }
+::selection { background: var(--mustard); color: var(--ink); }
+button, .close, .find { transition: scale .35s var(--out); }
+button:active, .close:active, .find:active { scale: .95; }
+@view-transition { navigation: auto; }
+[hidden] { display: none !important; }
+
+.plate { display: block; width: 100%; height: auto; overflow: visible; --a: var(--mustard); --p: var(--paper); }
+.plate * { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.plate .a { fill: var(--a); }
+.plate .p { fill: var(--p); }
+.plate .t { stroke-width: .7; }
+.plate .d { stroke-width: .8; stroke-dasharray: 3 3; }
+.plate .s { fill: currentColor; stroke-width: 0; }
+.plate .dot { stroke-width: 1.8; }
+
+.room-toggle { width: 40px; height: 40px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; transition: background-color .25s, color .25s, scale .35s var(--out); }
+.room-toggle svg { width: 14px; height: 14px; fill: currentColor; }
+.room-toggle .i-play, .room-toggle.paused .i-pause { display: none; }
+.room-toggle.paused .i-play { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+  @view-transition { navigation: none; }
+}

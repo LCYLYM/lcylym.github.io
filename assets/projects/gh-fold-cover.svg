@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820" role="img" aria-labelledby="title desc">
+<title id="title">Fold Flow — Make it fold.</title>
+<desc id="desc">Original concept illustration of a tilting page behind frosted glass. Not a device recording.</desc>
+<defs>
+  <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+  <clipPath id="screen"><rect x="850" y="88" width="310" height="646" rx="36"/></clipPath>
+  <linearGradient id="mist" x1="0" x2="1"><stop stop-color="#e9ede6" stop-opacity=".03"/><stop offset="1" stop-color="#dbe2da" stop-opacity=".30"/></linearGradient>
+</defs>
+<rect width="1400" height="820" fill="#eeeae1"/>
+<path d="M740 0H1400V820H1160Z" fill="#cfdbd2"/>
+<circle cx="1240" cy="186" r="225" fill="#ee7962"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#223b34">
+<text x="78" y="85" font-size="24" letter-spacing="5">FOLD FLOW</text>
+<text x="73" y="287" font-size="132" font-weight="900" letter-spacing="-7">MAKE</text>
+<text x="73" y="429" font-size="132" font-weight="900" letter-spacing="-7">IT FOLD.</text>
+<text x="80" y="509" font-size="26">A little glass. A little magic.</text>
+<rect x="80" y="559" width="278" height="52" rx="26" fill="#223b34"/>
+<text x="108" y="593" font-size="19" fill="#eeeae1">JUST FOR FUN.</text>
+<text x="80" y="716" font-size="17" letter-spacing="2">REAL HINGE · OUTER DISPLAY · OPEN SOURCE</text>
+<text x="80" y="760" font-size="13" fill="#67796f">CONCEPT ILLUSTRATION / MATE X2 EXPERIMENT</text>
+</g>
+<g transform="rotate(7 1005 410)">
+<rect x="835" y="73" width="340" height="676" rx="49" fill="#223b34"/>
+<g clip-path="url(#screen)">
+<rect x="850" y="88" width="310" height="646" fill="#171d1a"/>
+<g filter="url(#soft)">
+<path d="M850 88 L1107 135 Q1121 138 1121 156 V665 Q1121 685 1107 690 L850 734Z" fill="#eeeae1"/>
+<circle cx="1050" cy="272" r="101" fill="#ee7962"/>
+<g fill="#223b34" font-family="Arial,sans-serif" font-weight="bold" font-size="45"><text x="877" y="198">MAKE</text><text x="877" y="251">IT</text><text x="877" y="304">FOLD.</text></g>
+<rect x="874" y="417" width="57" height="57" rx="15" fill="#223b34"/><rect x="950" y="429" width="57" height="55" rx="15" fill="#b5d083"/><rect x="1026" y="440" width="57" height="52" rx="15" fill="#ee7962"/>
+<path d="M877 509 L1084 527 V646 L877 676Z" fill="#223b34"/>
+<circle cx="1019" cy="594" r="32" fill="#b5d083"/>
+</g>
+<rect x="850" y="88" width="310" height="646" fill="url(#mist)"/>
+</g>
+<rect x="974" y="96" width="64" height="7" rx="4" fill="#24372f"/>
+</g>
+<path d="M1232 430q61 85 0 170" fill="none" stroke="#223b34" stroke-width="3" stroke-linecap="round"/>
+<path d="M1213 582l19 18 19-18" fill="none" stroke="#223b34" stroke-width="3" stroke-linecap="round"/>
+</svg>
