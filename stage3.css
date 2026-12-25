@@ -1,0 +1,92 @@
+/* 第三阶段：换页的那张纸、手机上的减负、随笔图标、关于我的段落。 */
+
+/* ---------- 换页 ---------- */
+.paper { position: fixed; z-index: 20; left: 0; top: 0; display: block; overflow: visible; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.lid { position: absolute; inset: 0; z-index: 9; }
+/* 模型在动的那一会儿，纸面上的字由合成器搬运，不逐帧重新描字；停稳后去掉，字还是锐利的 */
+.moving .cell, .moving .title { will-change: transform; }
+
+/* 手指点下去不等双击放大的判断，按下当场就有反应 */
+a, button { touch-action: manipulation; }
+.tabs a, .bar a, .bar button, .rows a, .tiles a { -webkit-tap-highlight-color: transparent; }
+.tabs a:active { scale: .92; }
+
+/* 手机上没有悬停，那些「等着被指到才亮出来」的影子滤镜平时也在占用绘制，直接去掉；看得见的影子换成同样的 box-shadow */
+@media (hover: none) {
+  .card, .seal, .tiles a:hover .card, .book li a:hover .seal, .leaf a:hover .seal, .book li a:hover .link-card-avatar img { filter: none; }
+  .shot .card, .shot.seen .card { filter: none; box-shadow: 0 1px 0 #dccfb8, 0 2px 0 #cdbd9f, 3px 7px 7px rgba(72, 48, 24, .18); }
+  .tiles a:hover .card { transform: none; } .tiles a:hover img { scale: none; } .tiles a:active .card { transform: scale(.985); }
+  .rows a:active strong, .yr-list a:active strong { translate: 6px 0; }
+}
+@media (max-width: 860px) {
+  .pill { transition: transform .42s var(--out), background-color .4s; } /* 手机上只挪位置，宽度直接到位，免得逐帧重排 */
+  .press section:first-child li:nth-child(n+5) .seal { animation: none; }
+}
+
+/* ---------- 随笔列表的图标 ---------- */
+.rows a { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 34px; }
+.emb { display: block; width: 138px; height: 120px; margin: -12px 0; }
+.emb svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.emb g[class^="p"], .emb .b { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .6s var(--out); }
+.emb .yarn { stroke-dasharray: 1; }
+/* 每件有自己的动法：指到时摆好，移开放回；手机上滚进眼前时自己来一遍 */
+.rows a:is(:hover, :focus-visible) .ink .p1 { transform: rotate(-4deg); } .rows a:is(:hover, :focus-visible) .ink .p2 { transform: translate(3px, -5px) rotate(4deg); }
+.rows a:is(:hover, :focus-visible) .ink .b, .ink.play .b { animation: emb-talk .5s -.18s ease-in-out infinite alternate; } .rows .ink .b:nth-child(2) { animation-duration: .37s; animation-delay: -.34s; } .rows .ink .b:nth-child(3) { animation-duration: .43s; } .rows .ink .b:nth-child(4) { animation-duration: .56s; animation-delay: -.3s; }
+.shop .p2 { transform-origin: 70% 100%; } .rows a:is(:hover, :focus-visible) .shop .p2, .shop.play .p2 { animation: emb-knock .9s var(--ease); } .rows a:is(:hover, :focus-visible) .shop .p1 { transform: scale(1.08); }
+.rows a:is(:hover, :focus-visible) .film .p1 { transform: rotate(-22deg); } .rows a:is(:hover, :focus-visible) .film .p2 { transform: translate(-7px, 1px); } .rows a:is(:hover, :focus-visible) .film .p3 { transform: translate(4px, -3px) rotate(12deg); }
+.film.play .p1 { animation: emb-rock 1.3s var(--ease); } .film.play .p2 { animation: emb-reel 1.3s var(--ease); } .film.play .p3 { animation: emb-tilt 1.3s var(--ease); }
+.rows a:is(:hover, :focus-visible) .box .p1 { transform: translate(2px, 27px); } .rows a:is(:hover, :focus-visible) .box .p2 { transform: translateY(3px); } .box .p2 { transform: translateY(-3px); } .box.play .p1 { animation: emb-sink 1.4s var(--ease); } .box.play .p2 { animation: emb-lock 1.4s var(--ease); }
+.count .p1, .count .p2, .count .p3 { transform-origin: 50% 100%; transform: scaleY(.56); } .count .p2 { transition-delay: .06s; } .count .p3 { transition-delay: .12s; }
+.rows a:is(:hover, :focus-visible) .count :is(.p1, .p2, .p3) { transform: none; } .rows a:is(:hover, :focus-visible) .yarn, .count.play .yarn { animation: emb-yarn 1.1s var(--ease); }
+@media (hover: none) { .count :is(.p1, .p2, .p3) { transform: none; } .box .p2 { transform: none; } .count.play .p1 { animation: emb-rise .8s var(--out); } .count.play .p2 { animation: emb-rise .8s .1s var(--out) backwards; } .count.play .p3 { animation: emb-rise .8s .2s var(--out) backwards; } }
+.rows a:is(:hover, :focus-visible) :is(.book, .clap, .paint, .post, .cup, .bot, .flag) .p1 { transform: rotate(-7deg) translateY(-2px); } .clap .p1 { transform-origin: 0 100%; } .flag .p1 { transform-origin: 0 50%; } :is(.book, .clap, .paint, .post, .cup, .bot, .flag).play .p1 { animation: emb-rock 1.1s var(--ease); }
+@keyframes emb-talk { from { transform: scaleY(.45); } to { transform: scaleY(1.25); } }
+@keyframes emb-knock { 0%, 100% { transform: none; } 28% { transform: rotate(16deg); } 46% { transform: rotate(-9deg); } 62% { transform: rotate(8deg); } 78% { transform: rotate(-5deg); } }
+@keyframes emb-rock { 0%, 100% { transform: none; } 40% { transform: rotate(-16deg); } 72% { transform: rotate(6deg); } }
+@keyframes emb-reel { 0%, 100% { transform: none; } 50% { transform: translate(-8px, 1px); } }
+@keyframes emb-tilt { 0%, 100% { transform: none; } 45% { transform: translate(4px, -3px) rotate(14deg); } }
+@keyframes emb-sink { 0%, 100% { transform: none; } 40%, 70% { transform: translate(2px, 27px); } }
+@keyframes emb-lock { 0%, 24%, 100% { transform: none; } 12% { transform: translateY(-4px); } 44%, 70% { transform: translateY(3px); } }
+@keyframes emb-yarn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes emb-rise { from { transform: scaleY(.3); } }
+
+/* ---------- 工具桌：一张浅色桌面，四件小物站在桌沿上 ---------- */
+.desk { --fg: #A9421F; --c: #F4EDDF; position: relative; margin-bottom: 72px; padding: 34px 40px 36px; color: #1E201F; background: #F4EDDF; border-radius: 26px 20px 28px 18px / 20px 28px 18px 26px; box-shadow: 0 1px 0 #dccfb8, 0 4px 0 #cdbd9f, 5px 12px 0 rgba(20, 12, 6, .2); }
+.desk header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.desk h3 { font: 700 clamp(25px, 2.3vw, 33px)/1.35 var(--serif); } .desk h3 span { font: 500 .62em/1 var(--mono, ui-monospace, Consolas, monospace); color: #A9421F; white-space: nowrap; }
+.desk header p { margin-top: 8px; font-size: 16px; line-height: 1.7; color: #5d574b; }
+.desk-go { flex: none; display: flex; align-items: center; gap: 14px; font: 600 17px/1.4 var(--sans); color: #A9421F; } .desk-go .go { color: #A9421F; }
+.desk ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 30px; }
+.desk li a { display: block; -webkit-tap-highlight-color: transparent; }
+.desk .emb { position: relative; width: auto; height: 148px; margin: 0 0 24px; } .desk .emb svg { width: 100%; height: 100%; max-width: 196px; }
+/* 桌沿：每格接着下一格，连成一条 */
+.desk .emb::after { content: ""; position: absolute; z-index: -1; left: -15px; right: -15px; bottom: -9px; height: 14px; background: #18424D; box-shadow: 0 4px 0 #0E2C36, 0 9px 8px rgba(20, 12, 6, .16); } .desk .emb { z-index: 0; }
+.desk li:first-child .emb::after { left: -14px; border-radius: 9px 0 0 6px; } .desk li:last-child .emb::after { right: -14px; border-radius: 0 7px 9px 0; }
+.desk strong { font: 700 24px/1.35 var(--serif); } .desk i { margin-left: 10px; font: 500 13px/1 var(--sans); color: #A9421F; white-space: nowrap; }
+.desk li .d { display: block; margin-top: 6px; font-size: 15px; line-height: 1.75; color: #4b463c; } .desk li small { display: block; margin-top: 8px; font: 500 13px/1.4 var(--mono, ui-monospace, Consolas, monospace); color: #857b68; }
+.desk li a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; } .desk li a:active .emb { scale: .97; } .desk-go:active { opacity: .7; }
+.desk-xd .p1 { transform-origin: 50% 100% !important; } .desk-xd .p2 { transform-origin: 0 50% !important; }
+.desk a:is(:hover, :focus-visible) .desk-xd .p1 { transform: rotate(360deg); transition-duration: 1.1s; } .desk a:is(:hover, :focus-visible) .desk-xd .p2 { transform: scaleX(1.62); }
+.desk a:is(:hover, :focus-visible) .desk-md .p1 { animation: emb-write .5s ease-in-out infinite alternate; }
+.desk a:is(:hover, :focus-visible) .desk-ju .p1 { transform: scale(1.16); } .desk a:is(:hover, :focus-visible) .desk-ju .p2 { transform: translate(3px, -6px) rotate(7deg); }
+.desk a:is(:hover, :focus-visible) .desk-zy .p1 { transform: rotate(-9deg) translateX(-4px); } .desk a:is(:hover, :focus-visible) .desk-zy .p2 { transform: rotate(4deg) translateY(-4px); } .desk a:is(:hover, :focus-visible) .desk-zy .p3 { animation: emb-hop .7s var(--ease); }
+.desk-xd.play .p1 { animation: emb-turn 1.3s var(--ease); } .desk-xd.play .p2 { animation: emb-fill 1.2s var(--out); } .desk-md.play .p1 { animation: emb-write .37s ease-in-out 4 alternate; } .desk-ju.play .p1 { animation: emb-stamp .8s var(--ease); } .desk-ju.play .p2, .desk-zy.play .p1 { animation: emb-rock 1.1s var(--ease); } .desk-zy.play .p3 { animation: emb-hop .7s .2s var(--ease); }
+@keyframes emb-turn { to { transform: rotate(360deg); } }
+@keyframes emb-fill { from { transform: scaleX(.2); } }
+@keyframes emb-write { from { transform: none; } to { transform: translate(-5px, 2px) rotate(4deg); } }
+@keyframes emb-stamp { 0% { transform: scale(1.5); } 45% { transform: scale(.92); } 100% { transform: none; } }
+@keyframes emb-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-16px) rotate(-14deg); } 74% { transform: translateY(0) rotate(5deg); } }
+
+/* ---------- 关于我：五段各自成段 ---------- */
+.me p + p { margin-top: 1.6em; }
+.me h2 + p { font-weight: 700; }
+
+@media (max-width: 1080px) { .rows a { gap: 4px 24px; } .emb { width: 112px; height: 97px; } }
+@media (max-width: 1080px) { .desk { padding: 30px 30px 32px; } .desk ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 34px; } .desk .emb { width: auto; height: 140px; } .desk li:nth-child(odd) .emb::after { left: -14px; border-radius: 9px 0 0 6px; } .desk li:nth-child(even) .emb::after { right: -14px; border-radius: 0 7px 9px 0; } }
+@media (max-width: 860px) {
+  .rows a { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; } .rows .emb { grid-column: 2; grid-row: 1; width: 84px; height: 73px; margin: 0 -8px 0 0; }
+  .desk { margin: 0 -6px 54px; padding: 26px 22px 28px; } .desk header { display: block; margin-bottom: 20px; } .desk h3 span { display: block; margin-top: 9px; font-size: 16px; } .desk h3 b { display: none; } .desk header p { font-size: 15.5px; } .desk-go { margin-top: 14px; }
+  .desk ul { column-gap: 22px; row-gap: 30px; } .desk .emb { height: 104px; margin-bottom: 20px; } .desk .emb::after { left: -11px; right: -11px; height: 11px; bottom: -7px; } .desk strong { font-size: 21px; } .desk i { display: block; margin: 5px 0 0; } .desk li .d { font-size: 14px; line-height: 1.7; } .desk li small { font-size: 12.5px; }
+  .me p { font-size: 17.5px; line-height: 1.9; }
+}
+@media (prefers-reduced-motion: reduce) { .emb g[class^="p"], .emb .b, .emb .yarn { animation: none !important; transition: none; } }

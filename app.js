@@ -22,7 +22,7 @@
   function hold() { document.body.classList.toggle('hold', narrow.matches && !stack.length && home.classList.contains('up')); }
   function label() { var on = scene.to() === 1; markTo.textContent = stack.length ? '地图' : on ? '放平' : '立起来'; mark.setAttribute('aria-label', stack.length ? '回到地图' : on ? '把地图放平' : '让地图立起来'); if (stack.length) mark.removeAttribute('aria-pressed'); else mark.setAttribute('aria-pressed', on); }
   CATS.forEach(function (c) {
-    var id = c.id, el = $('.cell[data-cell="' + id + '"]', board), n = id === 'about' || id === 'links' ? '' : items(id).length + (isPostCat(id) ? ' 篇' : id === 'fun' ? ' 个工具' : ' 个项目'), L = lifts[id] = { el: el, on: false };
+    var id = c.id, el = $('.cell[data-cell="' + id + '"]', board), n = id === 'about' || id === 'links' ? '' : items(id).length + (id === 'fun' ? window.DESK.tools.length : 0) + (isPostCat(id) ? ' 篇' : id === 'fun' ? ' 个工具' : ' 个项目'), L = lifts[id] = { el: el, on: false };
     var homeLabel = id === 'sys' ? 'Agent ·<br>项目' : id === 'fun' ? '好玩 ·<br>工具' : c.t;
     el.style.setProperty('--c', c.c); el.style.setProperty('--fg', c.fg); el.draggable = false;
     if (id === 'links') { el.setAttribute('aria-label', '友链'); el.innerHTML = ''; } // 字印在口袋的贴图上，跟着口袋一起站，拱门挡住时也一起被挡
@@ -129,7 +129,7 @@
   var friends = window.Friends({ still: still, narrow: narrow, touch: touch, moved: function () { progress(); } });
   // 归档抽屉、长文版面、全站搜索：跟着 inside 一起进出，三条渲染的路（进页、翻篇、解锁）都会走到
   var archive = window.Archive({ still: still, narrow: narrow, esc: esc, posts: POSTS, years: ARCHIVE.years }), reader = window.Reader({ still: still });
-  var seek = window.Seek({ projects: S.projects, posts: POSTS, still: still, touch: touch, esc: esc, unlock: window.SYAL_UNLOCK, go: function (u) { from = null; location.hash = u; }, same: function () { var L = top(); if (L) seek.landed(L.el, L.sc, L.item, true); }, local: function () { var L = top(), i = L && L.id === 'links' && $('.find-box input', L.el); if (i) i.focus(); return !!i; } });
+  var seek = window.Seek({ projects: S.projects, desk: window.DESK, posts: POSTS, still: still, touch: touch, esc: esc, unlock: window.SYAL_UNLOCK, go: function (u) { from = null; location.hash = u; }, same: function () { var L = top(); if (L) seek.landed(L.el, L.sc, L.item, true); }, local: function () { var L = top(), i = L && L.id === 'links' && $('.find-box input', L.el); if (i) i.focus(); return !!i; } });
   (function (enter, leave, read) {
     inside.enter = function (el, sc, id, x, quick) { enter(el, sc, id, x, quick); reader.enter(el, sc, x); if (id === 'keep' && !x) archive.enter(el, sc, quick); else archive.leave(); seek.landed(el, sc, x, quick); };
     inside.leave = function () { leave(); reader.leave(); archive.leave(); seek.clear(); };
@@ -186,9 +186,9 @@
     if (id === 'about') return '<div class="wrap me"><span class="face"><img src="img/avatar.webp" alt="生鱼安乐的头像"></span><div><h2 tabindex="-1">生鱼安乐</h2>' + S.about.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '<div class="out">' + window.LINKS.map(function (l, i) { return '<a class="repo" href="' + l.u + '" target="_blank" rel="noopener">' + (i ? '' : OCTO) + esc(l.t) + '</a>'; }).join('') + (S.mail ? '<a class="repo ghost" href="mailto:' + esc(S.mail) + '">' + esc(S.mail) + '</a>' : '') + '<a class="repo ghost" href="#/links">友链</a><a class="repo ghost" href="#/keep">文章归档</a></div></div></div>';
     var head = '<header class="cat-head"><h2 tabindex="-1">' + esc(c.t) + '</h2>' + (c.line ? '<p>' + esc(c.line) + '</p>' : '') + '</header>';
     if (id === 'essays') {
-      return '<div class="wrap">' + head + '<ul class="rows">' + li.map(function (e) {
+      return '<div class="wrap">' + head + '<ul class="rows">' + li.map(function (e, i) {
         var tags = (e.tags || []).slice(0, 2).join(' / ');
-        return '<li><a href="#/essays/' + e.id + '" data-item="' + e.id + '"><span class="peak" data-id="' + e.id + '" aria-hidden="true"><canvas></canvas></span><span><strong>' + esc(e.t) + '</strong><p>' + esc(e.lead) + '</p><small>' + esc(e.date) + ' · ' + esc(e.source || '随笔') + (tags ? ' · ' + esc(tags) : '') + ' · ' + minutes(e) + ' 分钟</small></span>' + GO + '</a></li>';
+        return '<li><a href="#/essays/' + e.id + '" data-item="' + e.id + '"><span class="txt"><strong>' + esc(e.t) + '</strong><p>' + esc(e.lead) + '</p><small>' + esc(e.date) + ' · ' + esc(e.source || '随笔') + (tags ? ' · ' + esc(tags) : '') + ' · ' + minutes(e) + ' 分钟</small></span>' + window.Emblem(e, i) + GO + '</a></li>';
       }).join('') + '</ul><div class="archive-jump"><a class="linked" href="#/keep">查看全部 ' + POSTS.length + ' 篇文章的时间线归档（含 2019—2022 旧站记录）' + ARROW + '</a></div></div>';
     }
     if (id === 'keep') return archive.html(c, GO);
@@ -200,7 +200,7 @@
         '<section class="proj-sec"><h3 class="sec-t">开源仓库 <small>对照 GitHub 真实 README</small></h3><ul class="tiles two">' + repos.map(function (p) { return projCard(id, p); }).join('') + '</ul></section></div>';
     }
     if (id === 'fun') {
-      return '<div class="wrap">' + head + '<ul class="tiles fun-grid">' + li.map(function (p, idx) { return projCard(id, p, idx === 0 && p.featured ? 'hero-tool' : ''); }).join('') + '</ul></div>';
+      return '<div class="wrap">' + head + window.Desk(window.DESK, esc, GO) + '<h3 class="sec-t">开源 / 本地小工具 <small>' + li.length + ' 个</small></h3><ul class="tiles fun-grid">' + li.map(function (p, idx) { return projCard(id, p, idx === 0 && p.featured ? 'hero-tool' : ''); }).join('') + '</ul></div>';
     }
     return '<div class="wrap">' + head + '<ul class="tiles">' + li.map(function (p) { return projCard(id, p); }).join('') + '</ul></div>';
   }
@@ -247,34 +247,82 @@
     return html + endHTML(id, i);
   }
 
-  /* ---------- 一层层的纸：每层挂一根弹簧，开到一半也能合 ---------- */
-  var stack = [], dying = [], from = null, lastKey = '';
-  function full() { var w = innerWidth, h = innerHeight; return pebble([[-60, -60], [w + 60, -60], [w + 60, h + 60], [-60, h + 60]], 0, .03); }
+  /* ---------- 一层层的纸 ----------
+     换页时先长出来的是一张空纸：一块 SVG，只动 transform，由合成器自己跑，主线程正忙着搭新页面也不会卡。
+     纸盖满屏幕以后，旧页撤走，新页才浮上来；回去时反过来。全程不用 clip-path，就没有每帧重画整屏的遮罩。 */
+  var stack = [], dying = [], from = null, lastKey = '', OPEN = 540, SHUT = 480, EASE = [.24, .72, .2, 1], BACK_ = 'cubic-bezier(.5,0,.16,1)' /* 收回时先稳一下，等字淡掉再走 */, PAPER = '#f6f0e4';
   function make(key, id, x) {
-    var el = document.createElement('section'), c = cat[id], L = { key: key, id: id, item: x || null, el: el };
+    var el = document.createElement('section'), c = cat[id], L = { key: key, id: id, item: x || null, el: el, tone: x || c.pale ? PAPER : c.c, full: false, shown: false, paper: null, run: 0 };
     el.className = 'layer' + (x || c.pale ? ' sheet' : '') + (id === 'links' ? ' book' : ''); el.setAttribute('aria-label', x ? x.cn || x.t : c.t);
     el.style.setProperty('--c', c.c); el.style.setProperty('--fg', c.fg); el.style.setProperty('--acc', id === 'about' ? '#B84B2A' : id === 'sys' ? '#B84B2A' : c.c);
-    el.innerHTML = '<div class="scroll' + (id === 'about' ? ' mid' : '') + '">' + (x ? itemHTML(id, x) : catHTML(id)) + '</div>'; L.sc = el.firstChild; L.sc.tabIndex = -1;
+    el.innerHTML = '<div class="scroll' + (id === 'about' ? ' mid' : '') + '" tabindex="-1"></div>'; el.style.opacity = 0; L.sc = el.firstChild; // 藏页面只用透明度：visibility、inert 会往下继承，一改就要把整页几百上千个元素重算一遍
     L.sc.addEventListener('scroll', function () { if (top() === L) progress(); }, { passive: true });
-    L.sp = Spring(0, .62, function (t) {
-      if (t >= 1) { el.style.clipPath = ''; el.style.opacity = ''; L.sc.style.opacity = ''; L.sc.style.transform = ''; return; }
-      if (!L.a) return; el.style.opacity = t < .1 ? (t * 10).toFixed(3) : ''; // 贴着那一块时淡进淡出，画面不会突然换掉
-      el.style.clipPath = css(L.a.map(function (p, i) { return [p[0] + (L.b[i][0] - p[0]) * t, p[1] + (L.b[i][1] - p[1]) * t]; }));
-      var o = Math.max(0, Math.min(1, (t - .3) / .45)); L.sc.style.opacity = o.toFixed(3); L.sc.style.transform = 'translate3d(0,' + ((1 - t) * 26).toFixed(2) + 'px,0)';
-    });
     return L;
   }
+  function fill(L) { if (L.full) return; L.full = true; L.sc.innerHTML = L.item ? itemHTML(L.id, L.item) : catHTML(L.id); }
   function top() { return stack[stack.length - 1]; }
-  function grow(L, shape, done) { L.a = shape; L.b = full(); L.sp.response = .62; L.sp.eps = .008; /* 四边多留了 60px，盖满屏幕就算到了 */ if (L.sp.x === 0) L.sp.set(0); L.sp.go(1, done); }
-  function shrink(L, shape, done) { L.a = shape; L.b = full(); L.sp.response = .5; L.sp.eps = .001; L.el.inert = true; dying.push(L); L.sp.go(0, function () { drop(L); if (done && !stack.length) done(); }); }
-  function drop(L) { var i = dying.indexOf(L); if (i > -1) dying.splice(i, 1); if (stack.indexOf(L) < 0) { park(L); L.el.remove(); } }
+  function soon(f) { requestAnimationFrame(function () { setTimeout(f, 0); }); } // 等眼前这一帧先出去
+  function once(f) { var done = false; return function () { if (!done) { done = true; f(); } }; }
+  function when(t) { // 缓动走到 t 这个进度时，用掉了多少时间
+    function b(s, p, q) { return 3 * s * (1 - s) * (1 - s) * p + 3 * s * s * (1 - s) * q + s * s * s; } var lo = 0, hi = 1, m = .5; for (var i = 0; i < 18; i++) { m = (lo + hi) / 2; if (b(m, EASE[1], EASE[3]) < t) lo = m; else hi = m; } return b(m, EASE[0], EASE[2]);
+  }
+  // 把一圈外形做成纸。A 是贴着那一块时的位置，B 是盖满屏幕时的，cover 是走到哪一步屏幕已经全被盖住
+  function sheet(L, shape) {
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, vw = innerWidth, vh = innerHeight, i, j, k;
+    shape.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+    var w = Math.max(8, x1 - x0), h = Math.max(8, y1 - y0), W = Math.round(Math.sqrt(w * vw)), H = Math.round(Math.sqrt(h * vh)); // 按中间大小画，放大缩小都不糊，也不占显存
+    var uv = shape.filter(function (_, n) { return n % 4 === 0; }).map(function (p) { return [(p[0] - x0) / w, (p[1] - y0) / h]; }), rim = [];
+    for (i = 0; i <= 6; i++) { k = i / 6; rim.push([k * vw, 0], [k * vw, vh], [0, k * vh], [vw, k * vh]); }
+    function covers(r) { return rim.every(function (q) { var u = (q[0] - r[0]) / r[2], v = (q[1] - r[1]) / r[3], c = false; for (i = 0, j = uv.length - 1; i < uv.length; j = i++) { var a = uv[i], b = uv[j]; if ((a[1] > v) !== (b[1] > v) && u < (b[0] - a[0]) * (v - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }); }
+    function box(n) { return [vw / 2 - vw * n / 2, vh / 2 - vh * n / 2, vw * n, vh * n]; }
+    for (k = 1.06; k < 5 && !covers(box(k)); k *= 1.06); k *= 1.22;
+    var A = [x0, y0, w, h], B = box(k), t = .3; while (t < 1 && !covers(A.map(function (v, n) { return v + (B[n] - v) * t; }))) t += .02;
+    var d = 'M' + shape.map(function (p) { return ((p[0] - x0) / w * W).toFixed(1) + ' ' + ((p[1] - y0) / h * H).toFixed(1); }).join('L') + 'Z', P = L.paper;
+    if (!P) { P = L.paper = { el: document.createElementNS('http://www.w3.org/2000/svg', 'svg'), anim: null }; P.el.setAttribute('class', 'paper'); P.el.setAttribute('aria-hidden', 'true'); }
+    P.now = P.anim && P.el.isConnected ? new DOMMatrix(getComputedStyle(P.el).transform) : null; if (P.now) P.now = [P.now.e, P.now.f, P.now.a * P.W, P.now.d * P.H]; // 半路改主意，就从眼前的位置接着走
+    P.W = W; P.H = H; P.el.setAttribute('viewBox', '0 0 ' + W + ' ' + H); P.el.style.width = W + 'px'; P.el.style.height = H + 'px';
+    P.el.innerHTML = '<path d="' + d + '" fill="#140c06" fill-opacity=".16" transform="translate(3 5)"/><path d="' + d + '" fill="' + L.tone + '"/>';
+    P.A = A; P.B = B; P.cover = when(Math.min(1, t)); return P;
+  }
+  function pose(P, r) { return 'translate3d(' + r[0].toFixed(2) + 'px,' + r[1].toFixed(2) + 'px,0) scale(' + (r[2] / P.W).toFixed(5) + ',' + (r[3] / P.H).toFixed(5) + ')'; }
+  function slide(P, a, b, ms, ease, fade) { // 纸从 a 走到 b
+    var was = P.anim, f = [{ transform: pose(P, a) }, { transform: pose(P, b) }]; if (fade) { f[0].opacity = 1; f.splice(1, 0, { opacity: 1, offset: .97 }); f[2].opacity = 0; }
+    P.el.style.transform = pose(P, b); P.anim = P.el.animate(f, { duration: ms, easing: ease, fill: 'both' }); if (was) was.cancel(); return P.anim;
+  }
+  function grow(L, shape) {
+    var run = ++L.run, P = sheet(L, shape), anim; if (L.fade) { L.fade.cancel(); L.fade = null; } L.shown = false; L.el.style.opacity = 0; if (L.lid) { L.lid.remove(); L.lid = null; }
+    if (still.matches) return show(L, true);
+    layers.insertBefore(P.el, L.el); anim = slide(P, P.now || P.A, P.B, OPEN, 'cubic-bezier(' + EASE.join(',') + ')');
+    // 纸已经在动了，再去搭新页；盖满了而且搭好了，才换上去
+    soon(function () { if (L.run === run && top() === L) fill(L); });
+    var ready = once(function () { setTimeout(function () { if (L.run === run && top() === L) show(L); }, Math.max(60, P.cover * OPEN)); }); anim.ready.then(ready, ready); setTimeout(ready, 260);
+  }
+  function show(L, quick) { // 旧页和首页这时都在纸底下，先撤掉再亮出新页，两页的显存不会叠在一起
+    fill(L); L.shown = true; sweep(); L.el.style.opacity = ''; wake(L, quick);
+    if (quick || still.matches) { clean(L); return tuck(); }
+    var ease = 'cubic-bezier(.16,1,.3,1)'; L.fade = L.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' }); L.sc.animate([{ transform: 'translate3d(0,20px,0)' }, { transform: 'none' }], { duration: 420, easing: ease });
+    var fade = L.fade, set = once(function () { if (L.fade !== fade) return; L.fade = null; if (L.shown && top() === L) { clean(L); tuck(); } }); fade.onfinish = set; setTimeout(set, 800);
+  }
+  function clean(L) { var P = L.paper; if (!P) return; if (P.anim) P.anim.cancel(); P.el.remove(); L.paper = null; }
+  function shrink(L, shape, done) {
+    var run = ++L.run, P, up = L.shown; dying.push(L); L.shown = false; L.el.append(L.lid = document.createElement('div')); L.lid.className = 'lid'; // 正在收走的页盖一层透明的，点不到
+    var end = once(function () { if (L.run !== run) return; drop(L); if (done && !stack.length) done(); });
+    if (still.matches) return end();
+    P = sheet(L, shape); layers.insertBefore(P.el, L.el);
+    if (up) { L.fade = L.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'linear', fill: 'forwards' }); }
+    slide(P, up ? P.B : P.now || P.A, P.A, SHUT, BACK_, true).onfinish = end; setTimeout(end, SHUT + 600); // 机器太忙时动画事件会迟到，到点也收干净
+  }
+  function drop(L) { var i = dying.indexOf(L); if (i > -1) dying.splice(i, 1); if (stack.indexOf(L) < 0) { park(L); clean(L); L.el.remove(); } }
   // 不在台面上、也不在收回途中的纸，一律清掉（连着改主意时会剩下几张）
   function sweep() {
-    if (stack.length && !dying.length) scene.away(true);
-    if (stack[0]) stack[0].el.style.visibility = '';
-    var keep = stack.concat(dying).map(function (L) { return L.el; });
+    var t = top(); if (t && t.shown) rest(true);
+    var keep = []; stack.concat(dying).forEach(function (L) { keep.push(L.el); if (L.paper) keep.push(L.paper.el); });
     [].slice.call(layers.children).forEach(function (el) { if (keep.indexOf(el) < 0) { park({ el: el }); el.remove(); } });
   }
+  function tuck() { stack.forEach(function (o, i) { var on = i < stack.length - 1; o.el.inert = on; o.el.style.visibility = on ? 'hidden' : ''; if (on) clean(o); }); } // 等新页站稳了，再把底下那页收好
+  // 首页被盖住就整个歇下：不画、不参与合成；回来时先在纸底下重画一帧，再让纸收走
+  var asleep = false;
+  function rest(on) { if (on === asleep) return; asleep = on; if (on) { scene.away(true); home.style.visibility = 'hidden'; } else { home.style.visibility = ''; scene.away(false); } film(); }
   function origin(id, x) {
     var r; if (from && from.isConnected && (r = from.getBoundingClientRect()).width && r.bottom > 0 && r.top < innerHeight) return rectShape(r, 4);
     if (x) { var t = $('.tabs [data-c="' + id + '"]'); r = t && t.getBoundingClientRect(); if (r && r.width) return rectShape(r); }
@@ -286,78 +334,88 @@
     var p = $('.pic', a); return rectShape((p || a).getBoundingClientRect(), p ? 0 : 6);
   }
   // 看书的房间只有一个：在首页就在首页，读随笔时搬到正文旁边
-  var toggle = $('.room-toggle'), playing = true;
+  var toggle = $('.room-toggle');
   function seat() {
-    var L = top(), n = L && L.item && isPostCat(L.id) && $('.nook', L.el), show = n && getComputedStyle(n).display !== 'none', to = show ? n : null, was = !video.paused;
+    var L = top(), n = L && L.item && isPostCat(L.id) && $('.nook', L.el), show = n && getComputedStyle(n).display !== 'none';
     if (show) { if (!n.contains(video)) { n.innerHTML = '<div class="hole"></div>'; n.firstChild.append(video); n.append(toggle); n.removeAttribute('aria-hidden'); var w = n.clientWidth, h = n.clientHeight; n.firstChild.style.clipPath = css(pebble([[4, h * .3], [w * .3, 2], [w * .78, 6], [w - 2, h * .34], [w * .94, h * .84], [w * .55, h - 2], [w * .12, h * .9]], 0, .46)); } }
     else if (!roomHome.contains(video)) { roomHome.append(video); $('#room-spot').append(toggle); }
-    if (was || (playing && video.paused && !still.matches && !toggle.dataset.stop)) { var p = video.play(); if (p) p.catch(function () {}); }
+    film();
   }
-  function park(L) { if (L.el.contains(video)) { roomHome.append(video); $('#room-spot').append(toggle); if (!toggle.dataset.stop && !still.matches) { var p = video.play(); if (p) p.catch(function () {}); } } }
+  function film() { // 只在看得见的时候放：被盖住还在解码，手机会发热掉帧
+    var seen = !(asleep && roomHome.contains(video)); if (!seen) { if (!video.paused) video.pause(); return; }
+    if (video.paused && !preview && !still.matches && !toggle.dataset.stop) { var p = video.play(); if (p) p.catch(function () {}); }
+  }
+  function park(L) { if (L.el.contains(video)) { roomHome.append(video); $('#room-spot').append(toggle); film(); } }
   toggle.addEventListener('click', function () { if (video.paused) toggle.dataset.stop = 1; else delete toggle.dataset.stop; });
 
   function go(id, x) {
     var key = id ? id + (x ? '/' + x.id : '') : '', now = top(), first = lastKey === '' && !now && !go.ran; go.ran = true;
     if (key === (now ? now.key : '') && !first) return;
-    var focusBack = null;
+    if (now && now.shown) { inside.leave(); friends.leave(); } // 旧页先停手，把这一刻让给动画
     if (!id) { // 回地图：缩回它自己那一块
       var L = stack.pop(); stack = [];
-      if (L) { scene.away(false); shrink(L, cellShape(L.id), function () { scene.drop(L.id); }); sweep(); focusBack = lifts[L.id].el; }
+      if (L) { rest(false); shrink(L, cellShape(L.id), function () { scene.drop(L.id); }); sweep(); }
+      after(id, x, first); if (L) soon(function () { if (!stack.length) lifts[L.id].el.focus({ preventScroll: true, focusVisible: false }); });
     } else if (now && x && now.item && now.id === id) { // 同一类里上一篇、下一篇：纸不动，字换掉
-      swap(now, id, x, key);
+      after(id, x, first); swap(now, id, x, key);
     } else if (now && !x && now.item && now.id === id && stack.length > 1) { // 读完回到分类：纸缩回它那一格
-      stack.pop(); stack[0].el.style.visibility = ''; var s = itemRect(stack[0], now.item); shrink(now, s || cellShape(id)); focusBack = $('[data-item="' + now.item.id + '"]', stack[0].el);
+      stack.pop(); var u = stack[0]; fill(u); u.shown = true; u.el.inert = false; u.el.style.visibility = u.el.style.opacity = ''; var s = itemRect(u, now.item); shrink(now, s || cellShape(id));
+      after(id, x, first); soon(function () { if (top() !== u) return; if (!u.fade) clean(u); wake(u, true, $('[data-item="' + now.item.id + '"]', u.el)); });
     } else {
       var old = stack.slice(), again = dying.filter(function (d) { return d.key === key; })[0], n = again || make(key, id, x), under = null;
-      if (again) { dying.splice(dying.indexOf(again), 1); again.el.inert = false; }
+      if (again) { dying.splice(dying.indexOf(again), 1); }
       if (x) under = old.filter(function (o) { return o.key === id; })[0] || make(id, id);
-      var shape = first || (!old.length && !from) ? cellShape(id) : origin(id, x);
-      if (!again) layers.append(n.el); else layers.append(n.el);
-      if (x && old.indexOf(under) < 0) { layers.insertBefore(under.el, n.el); under.el.style.visibility = 'hidden'; under.sp.set(1); }
-      stack = under ? [under, n] : [n];
-      var done = sweep;
-      if (first) { n.sp.set(1); done(); } else grow(n, shape, done);
+      var shape = first ? null : !old.length && !from ? cellShape(id) : origin(id, x);
+      layers.append(n.el); if (x && old.indexOf(under) < 0) layers.insertBefore(under.el, n.el);
+      stack = under ? [under, n] : [n]; after(id, x, first);
+      if (first) { n.first = true; show(n, true); } else grow(n, shape);
     }
-    lastKey = key; from = null; after(id, x, first, focusBack);
+    lastKey = key; from = null;
+  }
+  function wake(L, quick, back) { // 新页已经露面，才让它上面的小东西开始动
+    var id = L.id, x = L.item; seat(); inside.enter(L.el, L.sc, id, x, quick); if (id === 'links') friends.enter(L.el, L.sc, quick); progress();
+    if (back) back.focus({ preventScroll: true, focusVisible: false }); else if (!L.first) { var h = $('h2', L.el); if (h) h.focus({ preventScroll: true }); } L.first = false;
+    if (stack.length > 1 && !stack[0].full) setTimeout(function () { (window.requestIdleCallback || setTimeout)(function () { if (top() === L && stack.length > 1) fill(stack[0]); }); }, 900); // 直接进正文的，底下那页等闲下来再搭
   }
   var turning = false;
   function swap(L, id, x, key) {
     var li = items(id), d = li.indexOf(x) > li.indexOf(L.item) ? 1 : -1, sc = L.sc;
-    if (L.el.contains(video)) { park(L); }
-    inside.leave(); turning = true;
+    if (L.el.contains(video)) park(L);
+    inside.leave(); turning = true; L.run++;
     L.key = key; L.item = x; L.el.setAttribute('aria-label', x.cn || x.t);
-    var put = function () { if (L.item !== x) return; sc.innerHTML = itemHTML(id, x); sc.scrollTop = 0; turning = false; seat(); inside.enter(L.el, sc, id, x, still.matches); progress(); $('h2', sc).focus({ preventScroll: true }); if (!still.matches) sc.animate([{ opacity: 0, transform: 'translate3d(' + d * 46 + 'px,0,0)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }); };
+    var put = function () { if (L.item !== x) return; if (top() !== L) { L.full = true; sc.innerHTML = itemHTML(id, x); turning = false; return; } L.full = L.shown = true; L.el.style.opacity = ''; clean(L); sweep(); tuck(); sc.innerHTML = itemHTML(id, x); sc.scrollTop = 0; turning = false; seat(); inside.enter(L.el, sc, id, x, still.matches); progress(); $('h2', sc).focus({ preventScroll: true }); if (!still.matches) sc.animate([{ opacity: 0, transform: 'translate3d(' + d * 46 + 'px,0,0)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }); };
     if (still.matches) return put();
     sc.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(' + d * -26 + 'px,0,0)' }], { duration: 150, easing: 'ease-in', fill: 'none' }).onfinish = put;
   }
-  function after(id, x, first, back) {
+  function after(id, x, first) {
     home.inert = !!id; document.body.classList.toggle('away', !!id);
-    stack.forEach(function (o, i) { o.el.inert = i < stack.length - 1; });
     CATS.forEach(function (c) { lifts[c.id].hot(false); }); hold();
     document.title = (x ? (x.cn || x.t) + '，' : id ? cat[id].t + '，' : '') + '生鱼安乐';
-    paintBar(id, x, first); seat(); if (!id) { turning = false; inside.leave(); } else if (!turning) inside.enter(top().el, top().sc, id, x, first); if (id === 'links') friends.enter(top().el, top().sc, first); else friends.leave(); progress();
-    if (back) back.focus({ preventScroll: true, focusVisible: false }); else if (id && !first) { var h = $('h2', top().el); if (h) h.focus({ preventScroll: true }); }
+    paintBar(id, x, first); if (!id) { turning = false; read.go(0); }
   }
 
   /* ---------- 顶栏 ---------- */
-  var tabs = $('#tabs'), px = Spring(0, .5, pill), pw = Spring(100, .5, pill), show = Spring(0, .5, function (v) { bar.style.transform = 'translate3d(0,' + ((v - 1) * 100).toFixed(2) + '%,0)'; tabs.style.transform = 'translate3d(0,' + ((narrow.matches ? 1 - v : v - 1) * 120).toFixed(2) + '%,0)'; });
-  px.eps = pw.eps = .05; var inn_ = Spring(0, .55, function (v) { inn = v; paintMark(); });
+  var tabs = $('#tabs'), shown_ = false, sliding = [], inn_ = Spring(0, .55, function (v) { inn = v; paintMark(); });
+  function dock(on, quick) { // 顶栏和标签一起进出
+    if (on === shown_) return; shown_ = on; sliding.forEach(function (a) { a.cancel(); }); sliding = [];
+    if (on) bar.hidden = tabs.hidden = false; if (quick || still.matches) { if (!on) bar.hidden = tabs.hidden = true; return; }
+    [[bar, -110], [tabs, narrow.matches ? 110 : -220]].forEach(function (q) { var out = 'translate3d(0,' + q[1] + '%,0)', f = [{ transform: out }, { transform: 'none' }]; if (!on) f.reverse(); sliding.push(q[0].animate(f, { duration: on ? 520 : 340, easing: 'cubic-bezier(.16,1,.3,1)', fill: on ? 'none' : 'forwards' })); });
+    if (!on) sliding[0].onfinish = function () { if (shown_) return; bar.hidden = tabs.hidden = true; sliding.forEach(function (a) { a.cancel(); }); sliding = []; };
+  }
   tabs.innerHTML = '<i class="pill" aria-hidden="true"></i>' + CATS.map(function (c) { return '<a href="#/' + c.id + '" data-c="' + c.id + '">' + c.tab + '</a>'; }).join('');
-  function pill() { var p = $('.pill', tabs); p.style.transform = 'translate3d(' + px.x.toFixed(2) + 'px,0,0)'; p.style.width = pw.x.toFixed(2) + 'px'; }
+  function pill(a, now) { var p = $('.pill', tabs); if (now) p.style.transition = 'none'; p.style.transform = 'translate3d(' + a.offsetLeft + 'px,0,0)'; p.style.width = a.offsetWidth + 'px'; if (now) { p.getBoundingClientRect(); p.style.transition = ''; } }
   function paintBar(id, x, first) {
-    spot = id || spot; inn_.go(id ? 1 : 0); document.body.classList.toggle('in', !!id); label();
-    if (!id) { show.go(0, function () { bar.hidden = tabs.hidden = true; }); bar.inert = tabs.inert = true; return; }
-    var c = cat[id], fresh = bar.hidden, pale = x || c.pale; bar.hidden = tabs.hidden = false; bar.inert = tabs.inert = false; var root = document.documentElement;
-    root.style.setProperty('--bc', pale ? '#f6f0e4' : c.c); root.style.setProperty('--bf', pale ? '#1E201F' : c.fg);
-    root.style.setProperty('--tc', pale ? c.c : c.fg); root.style.setProperty('--tf', pale ? c.fg : c.c); root.style.setProperty('--lc', id === 'sys' ? '#B84B2A' : c.c);
-    all('a', tabs).forEach(function (a) { var on = a.dataset.c === id; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); if (on) { if (fresh) { px.set(a.offsetLeft); pw.set(a.offsetWidth); } else { px.go(a.offsetLeft); pw.go(a.offsetWidth); } } });
+    spot = id || spot; if (first) inn_.set(id ? 1 : 0); else inn_.go(id ? 1 : 0); document.body.classList.toggle('in', !!id); label();
+    bar.inert = tabs.inert = !id; if (!id) return dock(false, first);
+    var c = cat[id], fresh = !shown_, pale = x || c.pale, tone = { '--bc': pale ? '#f6f0e4' : c.c, '--bf': pale ? '#1E201F' : c.fg, '--tc': pale ? c.c : c.fg, '--tf': pale ? c.fg : c.c, '--lc': id === 'sys' ? '#B84B2A' : c.c };
+    [bar, tabs, mark].forEach(function (el) { for (var k in tone) el.style.setProperty(k, tone[k]); }); dock(true, first); // 只写在这三样上：写到根上会让整页重算样式
     $('#crumb').innerHTML = x ? '<a href="#/' + id + '">' + c.t + '</a><i></i><span aria-current="page">' + (x.cn || x.t) + '</span>' : '<span aria-current="page">' + c.t + '</span>';
-    if (first) { show.set(1); inn_.set(1); } else show.go(1);
+    var hit = null; all('a', tabs).forEach(function (a) { if (a.dataset.c === id) { hit = a; a.setAttribute('aria-current', 'page'); } else a.removeAttribute('aria-current'); }); if (hit) pill(hit, fresh || first);
   }
   var read = Spring(0, .16, function (v) { $('#line').style.transform = 'scaleX(' + v.toFixed(4) + ')'; });
   function progress() {
     var L = top(), v = 0;
-    if (L && L.item) { var a = $('article', L.sc), h = a.offsetHeight + 74 - innerHeight; v = h > innerHeight * .25 ? Math.max(0, Math.min(1, L.sc.scrollTop / h)) : 0; }
+    if (L && !L.shown) return; if (L && L.item) { var a = $('article', L.sc), h = a.offsetHeight + 74 - innerHeight; v = h > innerHeight * .25 ? Math.max(0, Math.min(1, L.sc.scrollTop / h)) : 0; }
     if (L && L.id === 'links') v = friends.read(); // 册子没有正文，按整页滚到哪儿算
     read.go(v); inside.read();
   }
@@ -393,6 +451,7 @@
     }
   });
   addEventListener('hashchange', route);
+  window.Out.guard(); // 外链一律先过中转页
   addEventListener('keydown', function (e) {
     var L = top(); if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (!L) { if (scene.to() !== 1) return; if (e.key === 'Escape') { scene.raise(false); label(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); scene.turn(e.key === 'ArrowLeft' ? .2 : -.2); } return; }
@@ -401,7 +460,7 @@
     if (L.item && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { var a = $(e.key === 'ArrowRight' ? '.end .next' : '.end .prev', L.el); if (a) { from = null; location.hash = a.hash; } }
   });
   addEventListener('resize', function () { if (!stack.length) scene.layout(); else scene.dirty(); seat(); progress(); fitPill(); });
-  function fitPill() { var a = $('a[aria-current]', tabs); if (a && !tabs.hidden) { px.set(a.offsetLeft); pw.set(a.offsetWidth); } }
+  function fitPill() { var a = $('a[aria-current]', tabs); if (a && !tabs.hidden) pill(a, true); }
   new ResizeObserver(fitPill).observe(tabs);
   var FACE = css(pebble([[30, 110], [150, 14], [300, 24], [392, 130], [384, 290], [290, 388], [120, 380], [16, 268]], 0, .46));
   document.documentElement.style.setProperty('--face', FACE);
@@ -411,7 +470,7 @@
 
   scene.ready.then(function () {
     if (!scene.ok) document.documentElement.classList.add('flat');
-    var intro = !still.matches && !preview && scene.ok && !cat[location.hash.split('/')[1]]; show.set(0); inn_.set(0);
+    var intro = !still.matches && !preview && scene.ok && !cat[location.hash.split('/')[1]]; inn_.set(0);
     scene.layout(); if (intro) scene.jump(1); route(); label();
     // 开场：模型先立着，再自己躺平成一张图。人就知道它能立起来
     // 第一帧就画了快一秒，说明机器吃力，别演了，直接平放

@@ -53,12 +53,12 @@
   };
 
   var VS = '#version 300 es\nlayout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec2 t;layout(location=3) in float e;uniform mat4 uV,uM,uL;uniform vec4 uBox;out vec3 vn,vl;out vec2 vt,vp;out float ve;void main(){vec4 w=uM*vec4(p,1.);vn=mat3(uM)*(e>.5?n:vec3(0.,0.,1.));vec3 q=normalize(vn)*1.7;vl=(uL*vec4(w.xyz+q,1.)).xyz*.5+.5;vt=t;vp=p.xy;ve=e;gl_Position=uV*w;}';
-  var FS = '#version 300 es\nprecision highp float;precision highp sampler2D;in vec3 vn,vl;in vec2 vt,vp;in float ve;out vec4 o;uniform vec3 uC,uE,uSun;uniform float uGrain,uTexOn,uZ,uTexel,uGlow;uniform int uMode;uniform sampler2D uT,uG,uD;' +
+  var FS = '#version 300 es\nprecision highp float;precision highp sampler2D;in vec3 vn,vl;in vec2 vt,vp;in float ve;out vec4 o;uniform vec3 uC,uE,uSun;uniform float uGrain,uTexOn,uZ,uTexel,uGlow;uniform int uMode,uSoft;uniform sampler2D uT,uG,uD;' +
     'const vec2 K[16]=vec2[16](vec2(.14,-.14),vec2(-.94,-.40),vec2(.95,-.77),vec2(-.09,-.93),vec2(.34,.29),vec2(-.92,.46),vec2(-.82,-.88),vec2(-.38,.28),vec2(.97,.76),vec2(.44,-.98),vec2(.54,-.47),vec2(-.26,-.42),vec2(.79,.19),vec2(-.24,1.),vec2(-.81,.91),vec2(.20,.79));' +
     // 先找挡光的纸离得多远，离得越远影子越软
     'float sun(){if(vl.x<0.||vl.y<0.||vl.x>1.||vl.y>1.||vl.z<0.||vl.z>1.)return 1.;float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832;float ca=cos(a),sa=sin(a);mat2 R=mat2(ca,sa,-sa,ca);float z=vl.z-1.1/uZ,s=0.,c=0.;' +
-    'for(int i=0;i<8;i++){float d=texture(uD,vl.xy+R*K[i]*uTexel*13.).r;if(d<z){s+=d;c+=1.;}}if(c<.5)return 1.;float w=clamp((z-s/c)*uZ*.085,.7,13.),l=0.;' +
-    'for(int i=0;i<12;i++)l+=texture(uD,vl.xy+R*K[i]*uTexel*w).r<z?0.:1.;return l/12.;}' +
+    'int nb=uSoft>0?8:5,nl=uSoft>0?12:6;for(int i=0;i<nb;i++){float d=texture(uD,vl.xy+R*K[i]*uTexel*13.).r;if(d<z){s+=d;c+=1.;}}if(c<.5)return 1.;float w=clamp((z-s/c)*uZ*.085,.7,13.),l=0.;' +
+    'for(int i=0;i<nl;i++)l+=texture(uD,vl.xy+R*K[i]*uTexel*w).r<z?0.:1.;return l/float(nl);}' +
     'void main(){vec3 N=normalize(vn);float d=clamp(dot(N,uSun)/uSun.z,0.,1.12);' +
     'if(uMode==2){float k=(1.-sun())*.24;o=vec4(vec3(.16,.09,.05)*k,k);return;}' +
     'float s=d>.001?sun():0.;' +
@@ -103,8 +103,8 @@
         g.bindFramebuffer(g.FRAMEBUFFER, fb); g.viewport(0, 0, SIZE, SIZE); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(deep.p); g.uniformMatrix4fv(deep.u.uL, false, S.box.m);
         for (var i = 0; i < list.length; i++) { var sd = list[i]; if (sd.hide || sd.noShadow) continue; g.uniformMatrix4fv(deep.u.uM, false, sd.m); g.bindVertexArray(sd.mesh.a); g.drawArrays(g.TRIANGLES, 0, sd.mesh.n); }
       }
-      g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, canvas.width, canvas.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(main.p);
-      var u = main.u; g.uniformMatrix4fv(u.uV, false, view); g.uniformMatrix4fv(u.uL, false, S.box.m); g.uniform3fv(u.uSun, S.sun); g.uniform1f(u.uZ, S.box.z); g.uniform1f(u.uTexel, S.box.texel); g.uniform1i(u.uT, 0); g.uniform1i(u.uG, 1); g.uniform1i(u.uD, 2);
+      g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, canvas.width, canvas.height); if (S.clip) { g.enable(g.SCISSOR_TEST); g.scissor(0, canvas.height - S.clip[1], canvas.width, S.clip[1] - S.clip[0]); } g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(main.p);
+      var u = main.u; g.uniformMatrix4fv(u.uV, false, view); g.uniformMatrix4fv(u.uL, false, S.box.m); g.uniform3fv(u.uSun, S.sun); g.uniform1f(u.uZ, S.box.z); g.uniform1f(u.uTexel, S.box.texel); g.uniform1i(u.uT, 0); g.uniform1i(u.uG, 1); g.uniform1i(u.uD, 2); g.uniform1i(u.uSoft, S.fast ? 0 : 1);
       g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, dt);
       var lastT0 = null, lastT1 = null, lastMode = -1, lastGrain = -1, lastTexOn = -1, lastGlow = -1, desk = null;
       function paintOne(d) {
@@ -121,7 +121,7 @@
       // 先画立起来和叠在桌上的纸片，桌面放到最后，让硬件 Early-Z 跳过被遮住的桌面像素（省掉大片软阴影采样）
       for (var j = 0; j < list.length; j++) { var d = list[j]; if (d.hide) continue; if (d.mode === 1) { desk = d; continue; } paintOne(d); }
       if (desk) paintOne(desk);
-      g.bindVertexArray(null);
+      g.bindVertexArray(null); g.disable(g.SCISSOR_TEST);
     }
     return { g: g, mesh: mesh, texture: texture, sunbox: sunbox, draw: draw };
   };

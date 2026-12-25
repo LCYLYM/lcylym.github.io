@@ -483,8 +483,16 @@
     if (p.shots && p.shots.length) window.SHOTS[p.id] = p.shots;
   });
 
-  window.LINKS = [
-    { t: 'GitHub', u: 'https://github.com/LCYLYM' },
-    { t: 'syal.site', u: 'https://syal.site/' }
-  ];
+  window.LINKS = S.links; // 「关于我」里那排按钮，在 assets/content.js 里改
+
+  // 在线工具桌：摆在「好玩 · 工具」最上面，搜索和中转页也认这一份
+  window.DESK = {
+    t: '工具桌', full: '在线工具桌', host: 'tool.syal.site', u: 'https://tool.syal.site/', c: '#B84B2A', d: '小工具，随手用。算算收入，读读文档。约好时间，再和朋友围一桌。',
+    tools: [
+      { id: 'xd', t: '薪动', k: '收入计算', host: 'xd.syal.site', u: 'https://xd.syal.site/', c: '#B9822A', d: '把工作时间换算成收入。看今天赚了多少，也算算加班的时薪。' },
+      { id: 'md', t: '墨阅', k: 'Markdown 阅读', host: 'md.syal.site', u: 'https://md.syal.site/', c: '#8E5A33', d: '打开本地文档，专心读内容。目录、公式和 Mermaid 图表，一起看。' },
+      { id: 'ju', t: '聚时', k: '聚会约时间', host: 'ju.syal.site', u: 'https://ju.syal.site/', c: '#C4633A', d: '选几个日子，发给朋友投票。看看哪天都有空，再把相聚定下来。' },
+      { id: 'zy', t: '围桌', k: '朋友局游戏站', host: 'zy.syal.site', u: 'https://zy.syal.site/', c: '#A03A22', d: '约上朋友，挑一款游戏。发个房间号，点开就能一起玩。' }
+    ]
+  };
 })();

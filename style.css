@@ -65,14 +65,14 @@ body.hold { overflow: hidden; }
 .tabs a { position: relative; z-index: 1; padding: 9px 15px; font-size: 16px; line-height: 1.4; transition: color .3s; }
 .tabs a[aria-current] { color: var(--tf); }
 .tabs a:not([aria-current]):hover { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 1.5px; }
-.pill { position: absolute; left: 0; top: 0; height: 100%; width: 100px; background: var(--tc); border-radius: 21px 17px 22px 16px; transform-origin: 0 50%; transition: background-color .4s; }
+.pill { position: absolute; left: 0; top: 0; height: 100%; width: 100px; background: var(--tc); border-radius: 21px 17px 22px 16px; transform-origin: 0 50%; transition: transform .5s var(--out), width .5s var(--out), background-color .4s; }
 .read-line { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--lc, currentColor); transform-origin: 0 50%; transform: scaleX(0); }
 .bar :focus-visible, .tabs :focus-visible, .layer :focus-visible { outline-color: currentColor; }
 
 /* 展开的纸 */
 .layer { position: fixed; inset: 0; z-index: 20; background: url(assets/art/speck.webp), var(--c); color: var(--fg); overflow: hidden; }
 .layer.sheet { background: url(assets/art/paper.webp), #f6f0e4; color: var(--ink); }
-.scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 74px 0 0; will-change: transform, opacity; }
+.scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 74px 0 0; }
 .wrap { max-width: 1264px; margin: 0 auto; padding: clamp(40px, 8vh, 84px) clamp(24px, 5vw, 72px) 110px; }
 .layer h2:focus { outline: 0; }
 
@@ -84,7 +84,6 @@ body.hold { overflow: hidden; }
 .rows li:last-child a { border-bottom: 1px solid color-mix(in srgb, var(--fg) 34%, transparent); }
 .rows strong { display: block; font: 700 clamp(25px, 2.6vw, 37px)/1.35 var(--serif); transition: translate .5s var(--out); }
 .rows a:hover strong, .rows a:focus-visible strong { translate: 12px 0; }
-.peak { display: block; width: 124px; height: 112px; margin: -8px 0; } .peak canvas { display: block; width: 100%; height: 100%; }
 .rows p { font: 400 17px/1.8 var(--serif); }
 .rows small, .meta { font-size: 15px; line-height: 1.7; }
 .rows small { display: block; margin-top: 6px; opacity: .86; }
@@ -366,7 +365,7 @@ body.hold { overflow: hidden; }
   .tabs a { padding: 9px 10px; } .pill { top: 8px; height: 42px; }
   .scroll { padding: 60px 0 calc(58px + env(safe-area-inset-bottom)); }
   .wrap { padding: 34px 24px 70px; }
-  .rows a { grid-template-columns: minmax(0, 1fr) auto; } .rows a > span { grid-column: 1; grid-row: 1 / span 2; } .rows .peak { grid-column: 2; grid-row: 1; width: 58px; height: 54px; margin: 0 -8px 0 0; } .rows .go { grid-column: 2; grid-row: 2; justify-self: center; align-self: start; } .rows a { gap: 4px 14px; padding: 24px 0 26px; }
+  .rows a { grid-template-columns: minmax(0, 1fr) auto; } .rows a > span { grid-column: 1; grid-row: 1 / span 2; } .rows .go { grid-column: 2; grid-row: 2; justify-self: center; align-self: start; } .rows a { gap: 4px 14px; padding: 24px 0 26px; }
   .tiles, .tiles.few, .tiles.two { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .yr-list { padding-left: 20px; } .yr-list li::before { left: -26px; }
   .body { font-size: 17.5px; line-height: 1.9; } .meta { margin-bottom: 32px; }

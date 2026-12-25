@@ -2,7 +2,9 @@
 (function () {
   var still = matchMedia('(prefers-reduced-motion: reduce)'), live = [], raf = 0, last = 0;
   function tick(now) {
-    var dt = Math.min((now - last) / 1000, .05); last = now;
+    // 这一帧的时间戳可能比启动动画的那一刻还早（页面刚忙完时常见）。负的时间差会让弹簧倒着冲过头：
+    // 新页面瞬间盖满屏、退回去、再长一遍，看起来就是闪屏。所以早于起点的一律当作还没开始。
+    var dt = 0; if (now > last) { dt = Math.min((now - last) / 1000, .05); last = now; }
     // 走这一帧的途中可能又启动了别的弹簧，先收着，再并进来
     var now_ = live; live = [];
     now_ = now_.filter(function (s) { return s.step(dt); });

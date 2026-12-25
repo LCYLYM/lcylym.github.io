@@ -274,7 +274,7 @@ window.Scene = function (opt) {
   }
   var queued = false, stale = true;
   // 统一合并到下一帧 rAF，避免滚动/指针事件之间在微任务里插画、造成双倍提交和输入阻塞
-  function dirty() { stale = true; if (queued || away) return; queued = true; requestAnimationFrame(render); }
+  function dirty() { stale = true; if (queued || away) return; queued = true; requestAnimationFrame(function () { if (stale) render(); else queued = false; }); }
   // 真实显卡始终保持全清分辨率，不再在过渡中途改画布尺寸（反复重分配 WebGL 缓冲是之前卡顿和发糊的主因）；
   // 只有确认是软件渲染器时，才在 layout 时一次性降到 0.6 倍。
   var isSoft = false, shadowDirty = true, cost = 0, lastFlat = false;
@@ -285,15 +285,23 @@ window.Scene = function (opt) {
       isSoft = /swiftshader|llvmpipe|software/i.test(rndr || '');
     } catch (_) {}
   }
-  var qScale = isSoft ? .6 : 1;
+  var qScale = isSoft ? .6 : 1, eased = false;
   function size(q) { var cw = Math.round(W * dpr * q), ch = Math.round(H * dpr * q); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; } }
+  // 动着的时候影子少采几次样、只画屏幕里看得见的那一段；一停下来就用全套重画一帧，静止画面和原来一样
+  var held = false, wasMoving = false, lap = 0, laps = [];
+  function moving() { return held || sT.on || sN.on || sY.on || (sx.on || sy.on) && high() || Object.keys(hover).some(function (i) { return hover[i].on; }); }
+  function pace(mv) { // 连着三十来帧都赶不上，说明这块显卡吃力：等停稳了把画布精度降一档，只降一次
+    var now = performance.now(); if (mv && lap && now - lap < 400) laps.push(now - lap); lap = mv ? now : 0; if (isSoft || eased || laps.length < 32) return; if (mv) return;
+    var a = laps.slice().sort(function (x, y) { return x - y; }); laps = []; if (a[a.length >> 1] > 24) { eased = true; qScale = .75; size(qScale); shadowDirty = true; render(); } // 改尺寸会清空画布，当场补一帧
+  }
   function render() {
-    queued = false; if (away || !L || !W) return;
+    queued = false; if (away || !L || !W) return; var mv = moving();
+    if (mv !== wasMoving) { wasMoving = mv; stage.classList.toggle('moving', mv); }
     stale = false; pose(); camera();
     if (gl) {
       var isFlat = T === 0 && !hop;
       Object.keys(G).forEach(function (i) { if (G[i].h) isFlat = false; });
-      S.flat = isFlat;
+      S.flat = isFlat; S.fast = mv && !isFlat; S.clip = null; if (narrow.matches && !isFlat) { var ky = canvas.height / H, up = top(); S.clip = [Math.max(0, Math.floor((up - 90) * ky)), Math.min(canvas.height, Math.ceil((up + innerHeight + 90) * ky))]; if (S.clip[1] <= S.clip[0]) S.clip = null; }
       parts.forEach(function (p) { p.m = p.put(); p.glow = p.g && p.g.h > 0 ? p.g.h * .035 : 0; });
       var skipShadow = isFlat && lastFlat && !shadowDirty;
       var t0 = performance.now();
@@ -303,7 +311,7 @@ window.Scene = function (opt) {
       if (isSoft) cost = performance.now() - t0;
     } else flat2d();
     faces.forEach(function (f) { f.el.style.transform = cssm(M.mul(px, f.at())); });
-    if (opt.onframe) opt.onframe(T, yaw);
+    if (opt.onframe) opt.onframe(T, yaw); if (gl) pace(mv);
   }
   function flat2d() { // 没有 WebGL：把同一批纸片按平放的样子画出来
     var g = ctx; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); g.fillStyle = '#F2ECE1'; g.fillRect(0, 0, canvas.width, canvas.height);
@@ -316,7 +324,8 @@ window.Scene = function (opt) {
   }
 
   /* ---------- 取景：平放铺开整张图，立起来把整座模型收进一屏 ---------- */
-  function layout() {
+  var sized = '';
+  function layout(force) {
     if (!loaded) return; // 图没到齐就搭，会把空贴图一直用下去
     var w = document.documentElement.clientWidth, h = innerHeight, tall = narrow.matches, set = tall ? SH.TALL : SH.WIDE, k, ox, oy = 0, hh;
     if (tall) { k = Math.min(w / 390, 1.5); ox = (w - 390 * k) / 2; hh = set.H * k; } else { k = Math.max(Math.min(w / 1600, h / 1000), w / 1600 * .84); ox = w - 1600 * k; oy = Math.max(0, h - 1000 * k); hh = Math.max(h, 1000 * k); }
@@ -332,7 +341,8 @@ window.Scene = function (opt) {
     if (!tall) { see(560, -330, 150); see(20, 60, 0); see(800, 1085, 0); }
     var mx = tall ? 10 : Math.max(20, w * .022), mt = tall ? 58 : 26, mb = tall ? 66 : -4; view.S1 = Math.min((w - mx * 2) / (a[2] - a[0]), (h - mt - mb) / (a[3] - a[1])); view.O1 = [w / 2 - (a[0] + a[2]) / 2 * view.S1, tall ? mt + (h - mt - mb) / 2 - (a[1] + a[3]) / 2 * view.S1 : h - mb - a[3] * view.S1];
     var foot = at(lens(eye(1, 0), 1, [0, 0]), tall ? 195 : 800, set.H + 72 * (tall ? PLACE.tall : PLACE.wide).ridge[2], 0)[1] * view.S1 + view.O1[1]; view.O1[1] += Math.max(0, Math.min(60, h + (tall ? 14 : 12) - foot)); // 山脚压住屏幕下沿
-    dirty();
+    var now = [w, H, dpr, tall].join(); if (!force && !stale && tall && now === sized && T === 0 && !hop && !moving()) return; // 手机划着划着地址栏收起也算改尺寸，平放的画面没有变，不重画
+    sized = now; dirty();
   }
 
   /* ---------- 推它的几根弹簧 ---------- */
@@ -363,12 +373,12 @@ window.Scene = function (opt) {
     raise: function (on, slow, v) { order.apply(null, api.origin || []); api.origin = null; go(on, slow ? 1.15 : (on ? .56 : .50), slow ? .74 : (on ? .68 : .66), v); if (!on) sY.go(0); },
     lean: function (v) { if (!still_()) sN.go(v); },
     jump: function (t) { sN.set(0); sT.set(t); sY.set(0); }, order: order,
-    drag: function (t, y, vt, vy) { sN.set(0); sT.set(clamp(t), vt || 0); sY.set(Math.max(-1, Math.min(1, y / YAW)) * YAW, vy || 0); }, settle: function (on, vt, vy) { go(on, .52, .70, Math.max(-5, Math.min(5, vt || 0))); sY.v = vy || 0; sY.go(on ? Math.max(-rest(), Math.min(rest(), yaw + (vy || 0) * .16)) : 0); },
+    drag: function (t, y, vt, vy) { held = true; sN.set(0); sT.set(clamp(t), vt || 0); sY.set(Math.max(-1, Math.min(1, y / YAW)) * YAW, vy || 0); }, settle: function (on, vt, vy) { held = false; go(on, .52, .70, Math.max(-5, Math.min(5, vt || 0))); sY.v = vy || 0; sY.go(on ? Math.max(-rest(), Math.min(rest(), yaw + (vy || 0) * .16)) : 0); },
     turn: function (d) { sY.go(Math.max(-rest(), Math.min(rest(), sY.to + d))); },
     look: function (x, y) { sx.go(x); sy.go(y); }, hover: function (id, v) { hot(id).go(v); }, drop: function (id) { hot(id).set(1); hot(id).go(0); },
     outline: function (id) { pose(); camera(); var f = L.sheet[id]; if (f) { var m = M.mul(px, f.at()), b = stage.getBoundingClientRect(); return f.poly.map(function (q) { var p = at(m, q[0], q[1], 1); return [p[0] + b.left, p[1] + b.top]; }); } var g = G[id], z = g.z + g.th, r = stage.getBoundingClientRect(); return L.out[id].map(function (q) { var p = at(px, q[0], q[1], z); return [p[0] + r.left, p[1] + r.top]; }); },
     board: function (x, y) { var g = [], s = view.S0; return [(x - view.O0[0]) / s + pivot()[0], (y - view.O0[1]) / s + pivot()[1]]; },
-    away: function (v) { away = v; if (!v && stale) { layout(); } },
+    away: function (v) { if (v) { away = true; stale = true; wasMoving = false; lap = 0; stage.classList.remove('moving'); return; } if (!away) return; away = false; layout(true); render(); }, // 藏起来过的画布不保证还留着上一帧，回来先当场重画
     spotOf: function () { var g = G.essays; return M.move(0, 0, g.z + g.th + 4 + 7 * L.k * g.u); }, faceOf: function (id) { return function () { var g = G[id]; return M.move(0, 0, g ? g.z + g.th + .5 : 0); }; }, out: function () { return L.out; }, room: function () { return L.room(); }, get L() { return L; }, G: G, M: M
   };
   function upload() { cache = { paper: gl.texture(imgs.paper, true), grain: gl.texture(imgs.grain, true) }; }

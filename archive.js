@@ -109,7 +109,7 @@ window.Archive = function (opt) {
     };
     P.size = function () { W = strip.clientWidth; tx.set(tx.to); if (stand()) { goTo(Math.round(q.to), true); dirty(); } };
     P.ro = new ResizeObserver(P.size);
-    P.start = function (quick) { P.cards.forEach(function (c) { c.li.style.zIndex = 60 - c.i; }); label(); if (keptTag) sift(keptTag, true); if (stand()) { W = strip.clientWidth; tx.set(tx.to); if (quick || still.matches) rise.set(1); else { rise.set(0); rise.go(1); } } paint(); P.ro.observe(arc.parentNode); };
+    P.start = function (quick) { P.cards.forEach(function (c) { c.li.style.zIndex = 60 - c.i; }); label(); if (keptTag) sift(keptTag, true); if (stand()) { W = strip.clientWidth; tx.set(tx.to); if (quick || still.matches) rise.set(1); else { rise.set(.3); rise.go(1); } } paint(); P.ro.observe(arc.parentNode); }; // 页面露面时卡片已经半立着，不先亮一张空桌面
     P.stop = function () { P.on = false; clearTimeout(idle); P.ro.disconnect(); };
     P.again = function () { P.on = true; P.ro.observe(arc.parentNode); };
     P.state = function () { return { mode: arc.dataset.mode, at: q.x, to: q.to, shown: P.shown.length, tag: P.tag, front: P.shown[Math.round(q.x)] && P.shown[Math.round(q.x)].e.id }; };

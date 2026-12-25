@@ -21,6 +21,7 @@ window.Friends = function (opt) {
     return '<span class="link-card-avatar' + (sizeCls ? ' ' + sizeCls : '') + '">' + badge + '<img src="' + esc(av) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>';
   }
   function fold(e) { return F.svg(e.v, tint[e.f.group] || SPARE[0], String(e.f.monogram || e.f.name.charAt(0))); }
+  var late = 0;
   function bindAvatarFallback(rootEl) {
     all('.link-card-avatar img', rootEl).forEach(function (im) {
       if (im._bound) return;
@@ -31,7 +32,7 @@ window.Friends = function (opt) {
       }
       function drop() {
         var box = im.parentNode;
-        if (box && !box.hasAttribute('data-fallback')) { var host = box.closest('[data-i]'); box.setAttribute('data-fallback', '1'); if (host) box.insertAdjacentHTML('beforeend', fold(list[+host.dataset.i])); }
+        if (box && !box.hasAttribute('data-fallback')) { var host = box.closest('[data-i]'); box.setAttribute('data-fallback', '1'); if (host) { box.insertAdjacentHTML('beforeend', fold(list[+host.dataset.i])); if (late < 5) { late++; setTimeout(function () { late--; }, 600); box.lastElementChild.classList.add('late'); } } } // 头像裂了临时换上的才弹一下，一进门几十件一起弹会占满显存
         im.remove();
       }
       im.addEventListener('load', ok);

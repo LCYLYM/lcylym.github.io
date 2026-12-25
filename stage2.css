@@ -34,8 +34,8 @@
 .arc[data-mode="stand"] .yr-group, .arc[data-mode="stand"] .yr-list { display: contents; }
 .arc[data-mode="stand"] .yr-list li { position: absolute; left: 50%; bottom: calc(var(--rule) + 26px); width: min(var(--cw), 100%); height: var(--ch); margin-left: calc(min(var(--cw), 100%) / -2); border: 0; transform-origin: 50% 100%; will-change: transform, opacity; }
 .arc[data-mode="stand"] .yr-list li::before { display: none; }
-.arc[data-mode="stand"] .yr-list a { position: absolute; inset: 0; display: block; padding: 28px 34px 24px; color: var(--ink); background: url(assets/art/paper.webp), #FBF6EC; border-radius: 5px 8px 6px 7px; box-shadow: 0 1px 0 #dccfb8, 0 3px 0 #cdbd9f, 0 16px 26px rgba(5, 18, 24, .34); transition: transform .5s var(--out); will-change: transform; --fg: var(--ink); --c: #FBF6EC; }
-.shade { display: none; } .arc[data-mode="stand"] .shade { display: block; position: absolute; inset: 0; background: #0E2C36; opacity: 0; will-change: opacity; border-radius: 5px 8px 6px 7px; pointer-events: none; }
+.arc[data-mode="stand"] .yr-list a { position: absolute; inset: 0; display: block; padding: 28px 34px 24px; color: var(--ink); background: url(assets/art/paper.webp), #FBF6EC; border-radius: 5px 8px 6px 7px; box-shadow: 0 1px 0 #dccfb8, 0 3px 0 #cdbd9f, 0 16px 26px rgba(5, 18, 24, .34); transition: transform .5s var(--out); --fg: var(--ink); --c: #FBF6EC; }
+.shade { display: none; } .arc[data-mode="stand"] .shade { display: block; position: absolute; inset: 0; background: #0E2C36; opacity: 0; will-change: opacity; pointer-events: none; }
 .arc[data-mode="stand"] .yr-list li:not(.front) a:hover { transform: translate3d(0, -22px, 0); } .arc[data-mode="stand"] .yr-list li.front a:hover { transform: translate3d(0, -7px, 0); }
 .arc[data-mode="stand"] .yr-list a:focus-visible { outline: 3px solid var(--mustard); outline-offset: 5px; }
 /* 卡片上露出来的小签：日期写在签上，五个位置错开，后面的也认得出 */
@@ -47,13 +47,13 @@
 .arc[data-mode="stand"] .yr-list .go { position: absolute; right: 28px; top: 26px; width: 46px; height: 46px; }
 .arc[data-mode="stand"] [data-locked] .wax { display: block; position: absolute; right: 30px; bottom: 26px; width: 54px; height: 54px; background: radial-gradient(circle at 50% 41%, #8d3419 0 6px, transparent 6.6px), linear-gradient(#8d3419, #8d3419) 50% 66%/6px 15px no-repeat, var(--terra); clip-path: polygon(50% 0, 72% 5%, 92% 18%, 99% 43%, 95% 70%, 78% 92%, 52% 100%, 24% 95%, 5% 76%, 0 48%, 7% 21%, 27% 5%); }
 /* 年份立在最里面，翻到哪年换哪年 */
-.arc[data-mode="stand"] .yr-mark { position: absolute; left: 0; right: 0; top: clamp(4px, 3vh, 34px); padding: 0; display: flex; justify-content: flex-end; align-items: baseline; gap: 14px; opacity: 0; transform: translate3d(0, 46px, -160px); transition: transform .7s var(--out), opacity .4s; will-change: transform, opacity; pointer-events: none; }
+.arc[data-mode="stand"] .yr-mark { position: absolute; left: 0; right: 0; top: clamp(4px, 3vh, 34px); padding: 0; display: flex; justify-content: flex-end; align-items: baseline; gap: 14px; opacity: 0; transform: translate3d(0, 46px, -160px); transition: transform .7s var(--out), opacity .4s; pointer-events: none; }
 .arc[data-mode="stand"] .yr-mark.gone { transform: translate3d(0, -34px, -60px); } .arc[data-mode="stand"] .yr-mark.at { opacity: 1; transform: translate3d(0, 0, -100px); }
 .arc[data-mode="stand"] .yr-mark h3 { order: 2; font-size: clamp(96px, 13vw, 176px); line-height: .9; color: #2C6170; text-shadow: 0 1px 0 #245160, 0 2px 0 #1f4856, 0 3px 0 #1b404d, 7px 12px 16px rgba(5, 18, 24, .3); } .arc[data-mode="stand"] .yr-mark small { margin: 0; font-size: 15px; opacity: .85; }
 /* 尺子：一条黄纸板，刻度是月，钉子是文章，红签是眼前这一篇 */
 .arc[data-mode="stand"] .arc-rule { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 5; perspective: 900px; }
 .arc-strip { position: relative; height: 62px; background: #DFAC46; color: var(--ink); border-radius: 3px 5px 4px 6px; box-shadow: 0 1px 0 #c18e2c, 0 4px 0 #a87820, 0 14px 20px rgba(5, 18, 24, .34); transform: rotateX(20deg); transform-origin: 50% 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .arc-strip.held { cursor: grabbing; }
-.arc-ticks { --t: 17px; --m: 8px; position: absolute; inset: 0; border-radius: inherit; will-change: transform; background: repeating-linear-gradient(90deg, var(--ink) 0 1.6px, transparent 1.6px calc(100% / 8)) 0 0/100% var(--t) no-repeat, repeating-linear-gradient(90deg, rgba(30, 32, 31, .55) 0 1px, transparent 1px calc(100% / 96)) 0 0/100% var(--m) no-repeat, url(assets/art/speck.webp), #DFAC46; }
+.arc-ticks { --t: 17px; --m: 8px; position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(90deg, var(--ink) 0 1.6px, transparent 1.6px calc(100% / 8)) 0 0/100% var(--t) no-repeat, repeating-linear-gradient(90deg, rgba(30, 32, 31, .55) 0 1px, transparent 1px calc(100% / 96)) 0 0/100% var(--m) no-repeat, url(assets/art/speck.webp), #DFAC46; }
 .arc-years { position: absolute; inset: 14px 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } .arc-years > * { display: grid; place-items: center start; padding-left: 9px; font: 700 17px/1 var(--serif); font-variant-numeric: tabular-nums; text-align: left; } .arc-years span { font-weight: 400; font-size: 14px; opacity: .46; }
 .arc-years button { cursor: inherit; transition: color .25s; } .arc-years button[aria-current] { color: #8d2f12; } .arc-years button:disabled { opacity: .4; } .arc-years button:active { scale: 1; }
 .arc-pin-mark { position: absolute; z-index: 1; top: -5px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #FBF6EC; box-shadow: 0 0 0 1.6px var(--ink); } .arc-pin-mark.at { scale: 1.25; background: var(--terra); } .arc-pin-mark.off { opacity: 0; scale: .3; }
@@ -102,7 +102,7 @@
 
 /* ---------- 友链：纸活头像 ---------- */
 .book-body li { contain: layout style; } .link-card-avatar[data-fallback] .seal { display: none; }
-.fold { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); overflow: visible; transition: translate .5s var(--out); animation: fold-in .45s var(--out); }
+.fold { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); overflow: visible; transition: translate .5s var(--out); } .fold.late { animation: fold-in .45s var(--out); }
 .fold ellipse { fill: rgba(72, 48, 24, .17); transition: opacity .5s; } .fold path { stroke: rgba(58, 34, 14, .16); stroke-width: .5; stroke-linejoin: round; } .fold text { font: 700 15px/1 var(--serif); fill: #FBF6EC; }
 .book li a:hover .fold g, .book li a:hover .fold text, .book li a:focus-visible .fold g, .leaf a:hover .fold g, .leaf a:hover .fold text { translate: 0 -2.5px; } .fold g, .fold text { transition: translate .5s var(--out); }
 @keyframes fold-in { from { opacity: 0; transform: scale(.7) rotate(-10deg); } }

@@ -19,7 +19,6 @@ button { cursor: pointer; }
 ::selection { background: var(--mustard); color: var(--ink); }
 button, .close, .find { transition: scale .35s var(--out); }
 button:active, .close:active, .find:active { scale: .95; }
-@view-transition { navigation: auto; }
 [hidden] { display: none !important; }
 
 .plate { display: block; width: 100%; height: auto; overflow: visible; --a: var(--mustard); --p: var(--paper); }
@@ -38,5 +37,4 @@ button:active, .close:active, .find:active { scale: .95; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
-  @view-transition { navigation: none; }
 }

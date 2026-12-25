@@ -2,7 +2,7 @@
    保留 domain 与 apexDomain 字段供页面显式呈现及后续域名字符特效使用。 */
 window.FRIENDS = {
   sample: false,
-  me: { name: '生鱼安乐', url: 'https://syal.site/', desc: '把 Agent 接到真实的机器里，也做点好玩的。', mail: 'friends@syal.site' },
+  me: { name: '生鱼安乐', url: 'https://syal.site/', desc: '生鱼安乐-死鱼忧患', mail: 'friends@syal.site' },
   groups: [
     { id: 'pinned', t: '置顶常驻' },
     { id: 'tech', t: '技术折腾' },

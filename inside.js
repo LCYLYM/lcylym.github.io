@@ -25,8 +25,8 @@ window.Inside = function (opt) {
     var far = 0; rings.forEach(function (p) { p.forEach(function (q) { far = Math.max(far, Math.hypot(q[0], q[1])); }); }); far = Math.min(1.12, 148 / far); rings.forEach(function (p) { p.forEach(function (q) { q[0] *= far; q[1] *= far; }); }); // 怎么转都不出画布
     return { rings: rings, ramp: RAMPS[ramp], h: (7.5 + r() * 3.5) * 13 / N };
   }
-  function Hill(btn, id, mini) { // mini：列表里当图标用的小山，底色深，线用浅的
-    var N = mini ? 7 : 13, cv = $('canvas', btn), g = cv.getContext('2d', { willReadFrequently: true }) /* 画布小、一帧多笔，用处理器画更稳 */, n = 0, cur = mountain(seedOf(id), mini ? 4 : 0, N), old = cur, W = 0, H = 0, dpr = 1, queued = 0;
+  function Hill(btn, id) {
+    var N = 13, cv = $('canvas', btn), g = cv.getContext('2d', { willReadFrequently: true }) /* 画布小、一帧多笔，用处理器画更稳 */, n = 0, cur = mountain(seedOf(id), 0, N), old = cur, W = 0, H = 0, dpr = 1, queued = 0;
     var grow = Spring(0, .7, dirty), morph = Spring(1, .6, dirty), yaw = Spring(0, .7, dirty), lx = Spring(0, .55, dirty), ly = Spring(0, .55, dirty), flag = Spring(0, .5, dirty);
     function dirty() { if (!queued) queued = requestAnimationFrame(draw); }
     function size() { W = btn.clientWidth; H = btn.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr; dirty(); }
@@ -45,13 +45,13 @@ window.Inside = function (opt) {
         var r = smooth(G - i), t = i / (N - 1); if (r <= .001) break;
         var th = h * r, c = tone(Math.pow(t, .8)), e = blend(blend(c, [233, 220, 196], .42), [70, 45, 25], .10), q = Math.max(2, Math.ceil(th * cz * s / 1.4)), d;
         // 影子只落在下面那一层上
-        g.save(); if (i) { path(i - 1, z); g.clip(); } g.shadowColor = 'rgba(58,34,14,' + (.36 * r).toFixed(3) + ')'; g.shadowBlur = (4 + 7 * r) * dpr * (mini ? .4 : 1); g.shadowOffsetX = 5 * r * dpr * (mini ? .4 : 1); g.shadowOffsetY = 6 * r * dpr * (mini ? .4 : 1); path(i, z); g.fillStyle = rgb(e); g.fill(); g.restore();
+        g.save(); if (i) { path(i - 1, z); g.clip(); } g.shadowColor = 'rgba(58,34,14,' + (.36 * r).toFixed(3) + ')'; g.shadowBlur = (4 + 7 * r) * dpr; g.shadowOffsetX = 5 * r * dpr; g.shadowOffsetY = 6 * r * dpr; path(i, z); g.fillStyle = rgb(e); g.fill(); g.restore();
         g.fillStyle = rgb(e); for (d = 1; d < q; d++) { path(i, z + th * d / q); g.fill(); }
         path(i, z + th); g.fillStyle = rgb(c); g.fill(); g.strokeStyle = 'rgba(255,250,238,' + (.10 + .26 * t).toFixed(2) + ')'; g.lineWidth = .8; g.stroke(); z += th;
       }
       // 还没读到的，只是画在纸上的等高线
       var lit = z && (function (c) { return c[0] * .3 + c[1] * .59 + c[2] * .11 < 170; })(tone(Math.pow((i - 1) / (N - 1), .8))); // 下面那层深，线就用浅的
-      for (; i < N; i++) { path(i, z); g.strokeStyle = mini && !z ? 'rgba(247,241,230,.62)' : lit ? 'rgba(247,241,230,.46)' : 'rgba(94,84,64,.5)'; g.lineWidth = mini ? 1 : .9; g.stroke(); }
+      for (; i < N; i++) { path(i, z); g.strokeStyle = lit ? 'rgba(247,241,230,.46)' : 'rgba(94,84,64,.5)'; g.lineWidth = .9; g.stroke(); }
       if (flag.x > .01) { // 小旗
         var a = old.rings[N - 1], b = cur.rings[N - 1], X = 0, Y = 0; for (j = 0; j < M; j++) { X += mix(a[j][0], b[j][0], m) / M; Y += mix(a[j][1], b[j][1], m) / M; } X += lx.x; Y += ly.x;
         var fx = ox + (X * ca - Y * sa) * s, fy = oy + ((X * sa + Y * ca) * cy - z * cz) * s, f = flag.x, T = 30 * f * s, w = 19 * s * Math.min(1, f), wave = Math.max(-5, Math.min(5, yaw.v * 3 + lx.v * .05));
@@ -59,12 +59,12 @@ window.Inside = function (opt) {
         g.fillStyle = '#B84B2A'; g.beginPath(); g.moveTo(fx, fy - T); g.quadraticCurveTo(fx + w * .5, fy - T + 1 + wave, fx + w, fy - T + 7 * s - wave); g.quadraticCurveTo(fx + w * .5, fy - T + 10 * s + wave * .6, fx, fy - T + 14 * s); g.closePath(); g.fill();
       }
     }
-    if (!mini) btn.addEventListener('click', function () { // 换一座
+    btn.addEventListener('click', function () { // 换一座
       var ramp = ++n % 4, f = {}; f.rings = cur.rings.map(function (p, i) { return p.map(function (q, j) { return [mix(old.rings[i][j][0], q[0], morph.x), mix(old.rings[i][j][1], q[1], morph.x)]; }); }); f.ramp = cur.ramp.map(function (c, i) { return blend(old.ramp[i], c, morph.x); }); f.h = mix(old.h, cur.h, morph.x);
       old = f; cur = mountain((Math.random() * 4294967296) >>> 0, ramp, N); morph.set(0); morph.go(1);
     });
     size();
-    return { el: btn, size: size, read: function (v) { grow.go(v); flag.go(!mini && v >= .995 ? 1 : 0); }, look: function (x, y) { yaw.go(x * -.62); lx.go(x * (mini ? 20 : 34)); ly.go(y * 22); }, state: function () { return { grow: grow.x, flag: flag.x, yaw: yaw.x, lean: lx.x, seed: cur.rings[0][0][0] }; } };
+    return { el: btn, size: size, read: function (v) { grow.go(v); flag.go(v >= .995 ? 1 : 0); }, look: function (x, y) { yaw.go(x * -.62); lx.go(x * 34); ly.go(y * 22); }, state: function () { return { grow: grow.x, flag: flag.x, yaw: yaw.x, lean: lx.x, seed: cur.rings[0][0][0] }; } };
   }
 
   /* ---------- 会动的线稿：每张图做它自己那个项目的事，指针左右走就是进度 ---------- */
@@ -188,11 +188,11 @@ window.Inside = function (opt) {
   }
 
   /* ---------- 挂到一页纸上 ---------- */
-  var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { var t = e.target; if (!e.isIntersecting || !onTop(t)) return; if (t._ink) { eye.unobserve(t); setTimeout(function () { t._ink.g.parentNode && marksOf(t) && marksOf(t).draw(t._ink); }, 160); } else if (t.dataset.plate) { eye.unobserve(t); setTimeout(function () { if (t.isConnected && onTop(t)) { var A = live(t); if (A && playing !== A) A.hello(); } }, 260); } }); }, { threshold: .7 });
+  var eye = new IntersectionObserver(function (es) { es.forEach(function (e) { var t = e.target; if (!e.isIntersecting || !onTop(t)) return; if (t._ink) { eye.unobserve(t); setTimeout(function () { t._ink.g.parentNode && marksOf(t) && marksOf(t).draw(t._ink); }, 160); } else if (t.classList.contains('emb')) { eye.unobserve(t); setTimeout(function () { if (t.isConnected) { t.classList.add('play'); setTimeout(function () { t.classList.remove('play'); }, 1500); } }, 320); } else if (t.dataset.plate) { eye.unobserve(t); setTimeout(function () { if (t.isConnected && onTop(t)) { var A = live(t); if (A && playing !== A) A.hello(); } }, 260); } }); }, { threshold: .7 });
   var open = null; // 眼前这一页
   function marksOf(el) { return open && open.marks && open.marks.body.contains(el) ? open.marks : null; }
   function enter(el, sc, id, x, quick) {
-    leave(); open = { el: el, sc: sc }; var page = open; if (!x) { page.peaks = all('.peak', el).map(function (c) { return Hill(c, c.dataset.id, true); }); if (page.peaks.length) { page.ro = new ResizeObserver(function () { page.peaks.forEach(function (h) { h.size(); }); }); page.ro.observe(sc.firstChild); if (touch || still.matches) setTimeout(function () { page.peaks.forEach(function (h) { h.read(.86); }); }, still.matches ? 0 : 700); } return; }
+    leave(); open = { el: el, sc: sc }; var page = open; if (!x) { if (touch && !still.matches) all('.emb', el).forEach(function (m) { eye.observe(m); }); return; } // 手机上没有悬停：图标滚进眼前时自己动一下
     var hill = $('.hill', el), body = $('.body', el);
     if (hill) page.hill = Hill(hill, x.id);
     // 等这页纸铺开了再开始
@@ -201,7 +201,7 @@ window.Inside = function (opt) {
       if (id === 'essays' || id === 'keep') page.marks = Marks(body, x.id);
       all('.plate[data-plate]', $('article', el)).forEach(function (s) { eye.observe(s); });
       page.ro = new ResizeObserver(function () { if (page.marks) page.marks.relay(); if (page.hill) page.hill.size(); }); page.ro.observe($('article', el)); read();
-    }, still.matches || quick ? 60 : 640);
+    }, still.matches || quick ? 60 : 460);
   }
   function leave() { if (!open) return; clearTimeout(open.t); if (open.ro) open.ro.disconnect(); eye.disconnect(); unpeek(); stop(); open = null; }
   function read() { // 读到哪了：正文里有多少已经过了视线
@@ -212,7 +212,6 @@ window.Inside = function (opt) {
     var t = e.target, mouse = e.pointerType === 'mouse', s; if (!t.closest) return;
     if (mouse || e.buttons) { s = t.closest('.plate[data-plate]') || (mouse && (s = t.closest('.tiles a, a.kin')) && $('.plate[data-plate]', s)); if (s) play(s, e); else if (playing && mouse) stop(); }
     if (still.matches && !t.closest('.shot')) return;
-    if (mouse && open && open.peaks && !touch) { var row = t.closest('.rows a'); open.peaks.forEach(function (h) { var on = row && row.contains(h.el); if (on !== h.on) { h.on = on; h.read(on ? 1 : 0); if (!on) h.look(0, 0); } if (on) { var q = row.getBoundingClientRect(); h.look(((e.clientX - q.left) / q.width * 2 - 1) * -.9, 0); } }); }
     var f = t.closest('.shot.pix'); if (f && (mouse || shot === f)) peek(f, e); else if (mouse && !f) unpeek();
     if (open && open.hill && !still.matches) { var h = t.closest('.beside'); if (h && (mouse || t.closest('.hill'))) { var r = open.hill.el.getBoundingClientRect(); open.hill.look(Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1))); page_(true); } else if (mouse) page_(false); }
   });
@@ -220,7 +219,7 @@ window.Inside = function (opt) {
   root.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' || !e.target.closest) return; var s = e.target.closest('.plate[data-plate]'); if (s) play(s, e); });
   root.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') return; stop(900); page_(false); });
   root.addEventListener('pointercancel', function () { stop(500); page_(false); });
-  root.addEventListener('pointerleave', function () { stop(); unpeek(); page_(false); if (open && open.peaks && !touch) open.peaks.forEach(function (h) { h.on = false; h.read(0); h.look(0, 0); }); });
+  root.addEventListener('pointerleave', function () { stop(); unpeek(); page_(false); });
   // 手机上点一下截图放大镜就在那儿，再点别处挪过去，点图外面收起来
   root.addEventListener('click', function (e) { if (!touch) return; var f = e.target.closest('.shot.pix'); if (f) peek(f, e, true); else unpeek(); });
   root.addEventListener('scroll', function () { if (shot) unpeek(); if (playing && !touch) stop(); }, { passive: true, capture: true });

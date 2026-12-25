@@ -4,13 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>生鱼安乐</title>
-<meta name="description" content="把 Agent 接到真实的机器里，也做点好玩的。">
-<link rel="icon" href="data:,">
+<meta name="description" content="生鱼安乐-死鱼忧患">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="生鱼安乐">
+<meta property="og:title" content="生鱼安乐">
+<meta property="og:description" content="生鱼安乐-死鱼忧患">
+<meta property="og:url" content="https://syal.site/">
+<meta property="og:image" content="https://syal.site/og-icon.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="生鱼安乐">
+<meta name="twitter:description" content="生鱼安乐-死鱼忧患">
+<meta name="twitter:image" content="https://syal.site/og-icon.png">
+<meta itemprop="name" content="生鱼安乐">
+<meta itemprop="description" content="生鱼安乐-死鱼忧患">
+<meta itemprop="image" content="https://syal.site/og-icon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="stage2.css">
+<link rel="stylesheet" href="stage3.css">
 </head>
 <body>
+<div hidden><img src="og-icon.png" alt="" width="512" height="512" loading="lazy"></div><!-- 微信抓分享图时会找正文里第一张大图；藏着且懒加载，平时不会下载 -->
 <button class="mark" id="mark" type="button"><svg aria-hidden="true"></svg><b></b></button>
 <main class="stage" id="home">
   <div class="room-art" id="room"><video class="room" autoplay muted loop playsinline preload="auto" poster="assets/room-poster.jpg" src="assets/indoor-reading-breathing-1080p.webm" tabindex="-1" aria-hidden="true"></video></div>
@@ -19,7 +39,7 @@
     <header class="title plane">
       <p class="handle">LCYLYM</p>
       <h1>生鱼安乐</h1>
-      <p class="line">把 Agent 接到真实的机器里，<br>也做点好玩的。</p>
+      <p class="line">生鱼安乐-死鱼忧患</p>
     </header>
     <nav id="map" aria-label="分类">
       <a class="cell" href="#/essays" data-cell="essays"></a>
@@ -54,12 +74,15 @@
 <script src="shapes.js"></script>
 <script src="gl.js"></script>
 <script src="scene.js"></script>
+<script src="emblems.js"></script>
+<script src="desk.js"></script>
 <script src="inside.js"></script>
 <script src="figures.js"></script>
 <script src="links.js"></script>
 <script src="archive.js"></script>
 <script src="search.js"></script>
 <script src="reader.js"></script>
+<script src="out.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
