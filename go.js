@@ -134,9 +134,23 @@
   }
   function start() {
     build(); if (!u) { halt(); $('air').hidden = true; return; } if (!sure) $('reel').parentNode.classList.add('blank'), $('reel').hidden = true, $('flag').hidden = true;
-    $('now').focus({ preventScroll: true, focusVisible: false }); if (sure) timer = setTimeout(leave, (END + .12) * 1000); // 切到后台也照样到点走
-    if (still) { for (var i = 1; i < 3 && sure; i++) (function (i) { setTimeout(function () { $('reel').style.transform = 'translate3d(0,' + -SD * i + 'px,0)'; }, i * 1000); })(i); draw(1.5); return; }
-    play(); var t0 = 0; requestAnimationFrame(function f(now) { t0 = t0 || now; var t = (now - t0) / 1000; if (document.body.classList.contains('stop')) { g.clearRect(0, 0, W, H); return; } if (!sure || t < END + .1) requestAnimationFrame(f); if (!sure || t < END) draw(t); else g.clearRect(0, 0, W, H); });
+    $('now').focus({ preventScroll: true, focusVisible: false });
+    var started = false;
+    function begin() {
+      if (started || left || document.body.classList.contains('stop')) return;
+      started = true;
+      if (sure) timer = setTimeout(leave, (END + .12) * 1000);
+      if (still) { for (var i = 1; i < 3 && sure; i++) (function (i) { setTimeout(function () { $('reel').style.transform = 'translate3d(0,' + -SD * i + 'px,0)'; }, i * 1000); })(i); draw(1.5); return; }
+      play(); var t0 = 0; requestAnimationFrame(function f(now) { t0 = t0 || now; var t = (now - t0) / 1000; if (document.body.classList.contains('stop')) { g.clearRect(0, 0, W, H); return; } if (!sure || t < END + .1) requestAnimationFrame(f); if (!sure || t < END) draw(t); else g.clearRect(0, 0, W, H); });
+    }
+    function arm() {
+      if (started || left || document.body.classList.contains('stop')) return;
+      if (document.hidden) return;
+      document.removeEventListener('visibilitychange', arm);
+      requestAnimationFrame(function () { if (!document.hidden) begin(); else document.addEventListener('visibilitychange', arm); });
+    }
+    if (document.hidden) { draw(0); document.addEventListener('visibilitychange', arm); }
+    else arm();
   }
   var wide = innerWidth; addEventListener('resize', function () { if (innerWidth === wide && small) return; wide = innerWidth; trail = []; build(); });
   window.Go = { draw: draw, get size() { return [W, H]; } };

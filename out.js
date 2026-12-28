@@ -9,6 +9,7 @@
   }
   function outside(u) { return !(/^https?:$/.test(location.protocol) && u.host === location.host); } // 自己家的不算外链
   function relay(u, at) { return 'go.html#to=' + encodeURIComponent(u.href) + (at ? '&at=' + encodeURIComponent(at) : ''); }
+  function atNow() { return location.hash.replace(/^#\/?/, ''); }
 
   /* 本站列出来的全部外链：工具桌、友链、项目、文章、关于我，连正文里写到的网址也算 */
   var book = null, TINT = { pinned: '#B84B2A', tech: '#18424D', blog: '#5B6A58', archive: '#B9822A' };
@@ -27,40 +28,58 @@
     return book[u.href] || null;
   }
 
-  // 普通点击直接打开中转页，组合键和中键交给浏览器处理。
-  function guard() {
-    var pending = new WeakMap();
-    function on(e) {
-      if (e.type === 'auxclick' ? e.button !== 1 : e.button !== 0) return;
-      var a = e.target.closest && e.target.closest('a[href]');
-      if (!a) return;
-      var prev = pending.get(a), real = a.getAttribute('href');
-      if (prev && real === prev.dest) real = prev.real;
-      var u = check(real);
-      if (!u || !outside(u)) return;
-      var dest = new URL(relay(u, location.hash.replace(/^#\/?/, '')), location.href).href;
-      if (e.type === 'click' && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-        e.preventDefault();
-        if (a.target === '_blank') {
-          var w = window.open(dest, '_blank');
-          if (w) {
-            try { w.opener = null; } catch (_) {}
-            return;
-          }
-        }
-        location.href = dest;
-        return;
-      }
-      var state = { real: real, dest: dest };
-      pending.set(a, state);
-      a.setAttribute('href', dest);
-      setTimeout(function () {
-        if (pending.get(a) !== state) return;
-        pending.delete(a);
-        if (a.getAttribute('href') === dest) a.setAttribute('href', real);
-      }, 800);
-    }
-    document.addEventListener('click', on, true); document.addEventListener('auxclick', on, true);
+  function linkOf(t) {
+    if (!t) return null;
+    if (t.nodeType === 3) t = t.parentElement;
+    return t && t.closest ? t.closest('a[href]') : null;
   }
-  window.Out = { check: check, find: find, relay: relay, guard: guard };
+
+  function rewrite(a) {
+    if (!a || a.nodeType !== 1 || a.tagName !== 'A') return null;
+    var cur = a.getAttribute('href');
+    if (cur == null) return null;
+    var raw = cur.indexOf('go.html#to=') === 0 ? a.getAttribute('data-out-href') : cur;
+    var u = check(raw);
+    if (!u || !outside(u)) {
+      if (a.hasAttribute('data-out-href')) a.removeAttribute('data-out-href');
+      return null;
+    }
+    if (a.getAttribute('data-out-href') !== raw) a.setAttribute('data-out-href', raw);
+    var dest = relay(u, atNow());
+    if (cur !== dest) a.setAttribute('href', dest);
+    return dest;
+  }
+
+  function sweep(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.tagName === 'A') rewrite(root);
+    var list = root.querySelectorAll ? root.querySelectorAll('a[href]') : [];
+    for (var i = 0; i < list.length; i++) rewrite(list[i]);
+  }
+
+  // 把页面里和动态插入的外链统一改写为 go.html，普通点击、中键、组合键、右键新标签、手机长按都走浏览器原生跳转。
+  var guarded = false;
+  function guard() {
+    if (guarded) return;
+    guarded = true;
+    sweep(document.body || document.documentElement);
+    if (window.MutationObserver && document.body) {
+      new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          var r = records[i];
+          if (r.type === 'attributes') rewrite(r.target);
+          else for (var j = 0; j < r.addedNodes.length; j++) sweep(r.addedNodes[j]);
+        }
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+    }
+    function refresh(e) {
+      var a = linkOf(e.target);
+      if (a) rewrite(a);
+    }
+    ['pointerdown', 'mousedown', 'click', 'auxclick', 'contextmenu', 'keydown'].forEach(function (ev) {
+      document.addEventListener(ev, refresh, true);
+    });
+    addEventListener('hashchange', function () { sweep(document.body || document.documentElement); });
+  }
+  window.Out = { check: check, find: find, relay: relay, guard: guard, rewrite: rewrite };
 })();
