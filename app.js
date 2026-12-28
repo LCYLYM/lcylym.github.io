@@ -130,9 +130,10 @@
   // 归档抽屉、长文版面、全站搜索：跟着 inside 一起进出，三条渲染的路（进页、翻篇、解锁）都会走到
   var archive = window.Archive({ still: still, narrow: narrow, esc: esc, posts: POSTS, years: ARCHIVE.years }), reader = window.Reader({ still: still });
   var seek = window.Seek({ projects: S.projects, desk: window.DESK, posts: POSTS, still: still, touch: touch, esc: esc, unlock: window.SYAL_UNLOCK, go: function (u) { from = null; location.hash = u; }, same: function () { var L = top(); if (L) seek.landed(L.el, L.sc, L.item, true); }, local: function () { var L = top(), i = L && L.id === 'links' && $('.find-box input', L.el); if (i) i.focus(); return !!i; } });
+  var talk = window.Talk ? window.Talk({ still: still, esc: esc }) : { html: function () { return ''; }, enter: function () {}, leave: function () {} }; // 评论；浏览器缓存里还是旧 index.html 时没有它，也照常能读
   (function (enter, leave, read) {
-    inside.enter = function (el, sc, id, x, quick) { enter(el, sc, id, x, quick); reader.enter(el, sc, x); if (id === 'keep' && !x) archive.enter(el, sc, quick); else archive.leave(); seek.landed(el, sc, x, quick); };
-    inside.leave = function () { leave(); reader.leave(); archive.leave(); seek.clear(); };
+    inside.enter = function (el, sc, id, x, quick) { enter(el, sc, id, x, quick); reader.enter(el, sc, x); talk.enter(el, sc, id, x, quick); if (id === 'keep' && !x) archive.enter(el, sc, quick); else archive.leave(); seek.landed(el, sc, x, quick); };
+    inside.leave = function () { leave(); reader.leave(); archive.leave(); talk.leave(); seek.clear(); };
     inside.read = function () { read(); reader.read(); };
   })(inside.enter, inside.leave, inside.read);
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -181,9 +182,9 @@
     return out.join('');
   }
   function catHTML(id) {
-    if (id === 'links') return friends.html(cat.links);
+    if (id === 'links') return friends.html(cat.links).replace('<nav class="end"', function (m) { return talk.html(id) + m; }); // 夹在交换友链的纸条和页尾之间
     var c = cat[id], li = items(id);
-    if (id === 'about') return '<div class="wrap me"><span class="face"><img src="img/avatar.webp" alt="生鱼安乐的头像"></span><div><h2 tabindex="-1">生鱼安乐</h2>' + S.about.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '<div class="out">' + window.LINKS.map(function (l, i) { return '<a class="repo" href="' + l.u + '" target="_blank" rel="noopener">' + (i ? '' : OCTO) + esc(l.t) + '</a>'; }).join('') + (S.mail ? '<a class="repo ghost" href="mailto:' + esc(S.mail) + '">' + esc(S.mail) + '</a>' : '') + '<a class="repo ghost" href="#/links">友链</a><a class="repo ghost" href="#/keep">文章归档</a></div></div></div>';
+    if (id === 'about') return '<div class="wrap me"><span class="face"><img src="img/avatar.webp" alt="生鱼安乐的头像"></span><div><h2 tabindex="-1">生鱼安乐</h2>' + S.about.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '<div class="out">' + window.LINKS.map(function (l, i) { return '<a class="repo" href="' + l.u + '" target="_blank" rel="noopener">' + (i ? '' : OCTO) + esc(l.t) + '</a>'; }).join('') + (S.mail ? '<a class="repo ghost" href="mailto:' + esc(S.mail) + '">' + esc(S.mail) + '</a>' : '') + '<a class="repo ghost" href="#/links">友链</a><a class="repo ghost" href="#/keep">文章归档</a></div></div></div>' + talk.html(id);
     var head = '<header class="cat-head"><h2 tabindex="-1">' + esc(c.t) + '</h2>' + (c.line ? '<p>' + esc(c.line) + '</p>' : '') + '</header>';
     if (id === 'essays') {
       return '<div class="wrap">' + head + '<ul class="rows">' + li.map(function (e, i) {
@@ -244,7 +245,7 @@
       }).join('') : (hasPlate(x.id) ? '<figure class="shot">' + inside.plate(x.id) + '</figure>' : '');
       html = '<article class="wrap read project"><h2 tabindex="-1">' + esc(x.cn) + '</h2><div class="side"><p class="meta">' + metaParts.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</p><div class="body"><p>' + linkify(x.d) + '</p>' + (x.m ? '<p>' + linkify(x.m) + '</p>' : '') + secHtml + '</div><div class="actions">' + actionBtns + '</div>' + postLink + (s.length && hasPlate(x.id) ? '<div class="toy">' + inside.plate(x.id) + '</div>' : '') + '</div><div class="figs">' + figs + '</div></article>';
     }
-    return html + endHTML(id, i);
+    return html + (isPostCat(id) && isLocked ? '' : talk.html(id, x)) + endHTML(id, i);
   }
 
   /* ---------- 一层层的纸 ----------

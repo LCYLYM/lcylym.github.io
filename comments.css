@@ -1,0 +1,71 @@
+/* 评论：页尾夹着的一张回信纸。纸外面归这里管，纸里面的 Giscus 归 giscus-theme.css。
+   每种页面都顺着自己正文的栏走：文章在正文那一栏，项目、关于我、友链是左边标题、右边信纸。 */
+.talk { --sheet: #FBF6EC; width: 100%; margin: 0 auto; padding: 0 clamp(24px, 5vw, 72px) 104px; color: var(--ink); }
+.scroll > .talk { width: 100%; }
+.talk > * { max-width: 36em; font-size: 18px; }
+.talk-post { max-width: 1120px; }
+.talk-project, .talk-links, .talk-about { max-width: 1264px; display: grid; gap: 0 clamp(36px, 6vw, 88px); align-items: start; }
+.talk-project > *, .talk-links > *, .talk-about > * { max-width: none; }
+.talk-project { grid-template-columns: minmax(0, 23em) minmax(0, 1fr); font-size: 18px; } .talk-project .talk-sheet { max-width: 720px; width: 100%; }
+.talk-links { grid-template-columns: minmax(0, 19em) minmax(0, 1fr); padding-bottom: 84px; }
+.talk-about { grid-template-columns: minmax(0, 380px) minmax(0, 32em); padding-bottom: 96px; } .talk-about .talk-sheet { width: 32em; max-width: 100%; font-size: 16px; }
+.wrap:has(+ .talk) { padding-bottom: 72px; } .book-body:has(+ .talk) { padding-bottom: 56px; }
+.scroll.mid > .wrap:has(+ .talk) { margin-bottom: 0; } .scroll.mid > .talk { margin-bottom: auto; } /* 两块当成一块，一起上下居中 */
+
+/* 区头：一句话、几条、一个折纸的钮 */
+.talk-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; margin-bottom: 18px; }
+.talk-head h3 { font: 700 clamp(22px, 1.9vw, 27px)/1.4 var(--serif); }
+.talk-n { grid-column: 1; font-size: 14px; line-height: 1.6; color: color-mix(in srgb, var(--ink) 74%, transparent); font-variant-numeric: tabular-nums; } .talk-n:empty { display: none; }
+.talk-fold { grid-column: 2; grid-row: 1; width: 44px; height: 44px; margin-right: -9px; display: grid; place-items: center; border-radius: 21px 17px 22px 16px; transition: background-color .25s, scale .35s var(--out); -webkit-tap-highlight-color: transparent; }
+.talk-fold:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+.talk-fold svg { width: 24px; height: 24px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.talk-fold path { transform-box: view-box; transform-origin: 50% 50%; transition: transform .46s var(--ease); } [data-folded] .talk-fold path { transform: rotateX(180deg); }
+.talk:not([data-some]):not([data-folded]) .talk-fold { display: none; } /* 一条都没有的时候，没什么可折的 */
+@media (min-width: 1081px) {
+  .talk:not(.talk-post) .talk-head { position: sticky; top: 104px; display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; padding-top: 14px; } .talk:not(.talk-post) .talk-head h3 { width: 100%; } .talk:not(.talk-post) .talk-n:empty + .talk-fold { margin-left: -10px; }
+}
+
+/* 信纸 */
+.talk-sheet { position: relative; perspective: 1200px; background: var(--sheet); border-radius: 4px 7px 5px 8px; box-shadow: 0 1px 0 #dccfb8, 0 2px 0 #cdbd9f, 7px 12px 16px rgba(72, 48, 24, .12); }
+.talk-in { position: relative; padding: 26px 30px 24px; transform-origin: 50% 0; overflow: hidden; }
+[data-folded] .talk-sheet { height: 15px; overflow: hidden; box-shadow: 0 1px 0 #dccfb8, 0 3px 0 var(--sheet), 0 4px 0 #dccfb8, 0 6px 0 var(--sheet), 0 7px 0 #cdbd9f, 7px 12px 14px rgba(72, 48, 24, .14); }
+.giscus { min-height: 252px; transition: opacity .4s; } .giscus-frame { display: block; width: 100%; height: 252px; border: 0; color-scheme: light; background: transparent; }
+.talk[data-state="on"] .giscus { min-height: 0; } .talk:not([data-state="on"]) .giscus { opacity: 0; }
+.talk:is([data-state="away"], [data-state="lost"]) .giscus { position: absolute; inset: 0; min-height: 0; overflow: hidden; pointer-events: none; }
+/* 还没连上的时候，是三行空着的信纸格 */
+.talk-lines { position: absolute; inset: 34px 30px auto; display: grid; gap: 33px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.talk-lines i { height: 1px; background: rgba(120, 96, 58, .3); transform-origin: 0 0; } .talk-lines i:nth-child(3) { width: 58%; }
+.talk:is([data-state="idle"], [data-state="wait"]) .talk-lines { opacity: 1; } .talk[data-state="wait"] .talk-lines i { animation: talk-line 1.9s var(--ease) infinite alternate; } .talk-lines i:nth-child(2) { animation-delay: .16s !important; } .talk-lines i:nth-child(3) { animation-delay: .32s !important; }
+@keyframes talk-line { from { transform: scaleX(.12); } 60%, to { transform: none; } }
+
+/* 没连上：一只贴好邮票的信封 */
+.talk-note { position: relative; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 26px; align-items: center; padding: 6px 0 8px; }
+.talk-note svg { width: 88px; height: 60px; overflow: visible; filter: drop-shadow(0 1px 0 #cdbd9f) drop-shadow(3px 5px 4px rgba(72, 48, 24, .16)); } .talk-note .a { fill: #F1E6D0; } .talk-note .b { fill: none; stroke: #cdb98f; stroke-width: 1.4; stroke-linejoin: round; } .talk-note .c { fill: var(--terra); }
+.talk-note p { font: 400 16px/1.75 var(--serif); color: #55524a; } .talk-note b { display: block; font-size: 19px; line-height: 1.5; color: var(--ink); }
+.talk-note .talk-acts { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; color: var(--ink); } .talk-acts > * { padding: 5px 0; font: 500 16px/1.5 var(--serif); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } .talk-acts > :hover { color: var(--terra); }
+
+/* 旧站留档：一张发黄的索引卡，标签露在外面 */
+.talk-old { position: relative; margin: 34px 0 60px; padding: 28px 30px 26px; background: #EFE4CC; border-radius: 3px 6px 5px 4px; box-shadow: 0 1px 0 #d6c5a0, 0 2px 0 #c4b085, 5px 9px 13px rgba(72, 48, 24, .11); }
+.talk-old h3 { position: absolute; left: 18px; bottom: 100%; margin-bottom: -1px; padding: 9px 26px 8px; background: #EFE4CC; clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 100%, 0 100%); font: 700 15px/1.3 var(--serif); white-space: nowrap; } .talk-old h3 small { margin-left: 10px; font: 400 12.5px/1 var(--sans); color: #6d6247; }
+.talk-old ol { display: grid; gap: 20px; } .talk-old li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; } .talk-old li.mine { margin-left: 46px; }
+/* 旧友的邮票掉了，只剩贴过的印子；主人那枚还盖着章 */
+.talk-stamp { grid-row: 1 / span 2; width: 32px; height: 32px; margin-top: 2px; display: grid; place-items: center; font: 700 17px/1 var(--serif); border: 1.4px dashed rgba(112, 92, 52, .5); border-radius: 2px; }
+.mine .talk-stamp { border: 0; border-radius: 0; background: rgba(184, 75, 42, .16); color: #A23F20; transform: rotate(-4deg); clip-path: polygon(4% 9%, 52% 0, 95% 7%, 100% 52%, 94% 96%, 48% 100%, 6% 93%, 0 46%); }
+.talk-by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 14px; line-height: 1.6; color: #6a5f45; } .talk-by b { font: 700 15.5px/1.6 var(--serif); color: #45402f; } .mine .talk-by b { color: var(--ink); } .talk-by em { font: 500 12px/1.5 var(--sans); padding: 0 6px; color: #A23F20; background: rgba(184, 75, 42, .13); border-radius: 2px; } .talk-by time { font-size: 13px; font-variant-numeric: tabular-nums; }
+.talk-text { margin-top: 1px; font: 400 17px/1.75 var(--serif); overflow-wrap: anywhere; }
+
+/* 友链页：翻到留言这儿，找人的细栏收到顶栏后面去；在里面打字时不收 */
+.finder { transition: transform .42s var(--out); } .talking .finder:not(:focus-within) { transform: translate3d(0, -101%, 0); }
+
+@media (max-width: 1080px) {
+  .talk > .talk-old, .talk > .talk-head, .talk > .talk-sheet { width: 100%; max-width: 36em; margin-left: auto; margin-right: auto; } .talk-project, .talk-links { display: block; } .talk-links > .talk-head, .talk-links > .talk-sheet { max-width: none !important; }
+}
+@media (min-width: 861px) and (max-width: 1080px) { .talk-about { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .talk { padding: 0 24px 64px; } .talk-links { padding-bottom: 46px; } .talk-about { display: block; padding-bottom: 60px; }
+  .wrap:has(+ .talk) { padding-bottom: 50px; } .book-body:has(+ .talk) { padding-bottom: 44px; }
+  .talk-head { margin-bottom: 14px; } .talk > .talk-sheet, .talk > .talk-old { width: auto; max-width: none; margin-left: -10px; margin-right: -10px; }
+  .talk-in { padding: 20px 16px 18px; } .talk-lines { inset: 28px 16px auto; } .talk-note { grid-template-columns: 64px minmax(0, 1fr); gap: 18px; } .talk-note svg { width: 64px; height: 44px; align-self: start; margin-top: 4px; }
+  .talk-old { padding: 22px 16px 20px; margin-bottom: 48px; } .talk-old li.mine { margin-left: 22px; } .talk-old li { column-gap: 12px; } .talk-text { font-size: 16.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .talk-lines i { animation: none !important; } }

@@ -23,6 +23,7 @@
       (S.projects || []).forEach(function (p) { var t = p.g === 'sys' ? '#2F6A79' : '#A9421F'; if (p.r) add('https://github.com/LCYLYM/' + p.r, { name: p.cn, tint: t }); (p.links || []).forEach(function (l) { add(l.u, { name: p.cn, tint: t }); }); });
       (window.LINKS || []).forEach(function (l) { add(l.u, { name: l.t, tint: '#18424D' }); });
       (window.POSTS || []).forEach(function (p) { (p.links || []).forEach(function (l) { add(l.u, { name: l.t, tint: '#5B6A58' }); }); add(p.from, { tint: '#5B6A58' }); });
+      add('https://github.com/LCYLYM/lcylym.github.io/discussions', { name: '评论区', tint: '#B84B2A' }); // 评论连不上时那张纸上的链接
       scan(S.projects, { tint: '#2F6A79' }); scan(window.POSTS, { tint: '#5B6A58' });
     }
     return book[u.href] || null;
