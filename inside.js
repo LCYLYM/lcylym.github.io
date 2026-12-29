@@ -27,7 +27,7 @@ window.Inside = function (opt) {
   }
   function Hill(btn, id) {
     var N = 13, cv = $('canvas', btn), g = cv.getContext('2d', { willReadFrequently: true }) /* 画布小、一帧多笔，用处理器画更稳 */, n = 0, cur = mountain(seedOf(id), 0, N), old = cur, W = 0, H = 0, dpr = 1, queued = 0;
-    var grow = Spring(0, .7, dirty), morph = Spring(1, .6, dirty), yaw = Spring(0, .7, dirty), lx = Spring(0, .55, dirty), ly = Spring(0, .55, dirty), flag = Spring(0, .5, dirty);
+    var tip = [0, 0], grow = Spring(0, .7, dirty), morph = Spring(1, .6, dirty), yaw = Spring(0, .7, dirty), lx = Spring(0, .55, dirty), ly = Spring(0, .55, dirty), flag = Spring(0, .5, dirty);
     function dirty() { if (!queued) queued = requestAnimationFrame(draw); }
     function size() { W = btn.clientWidth; H = btn.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr; dirty(); }
     function draw() {
@@ -49,6 +49,7 @@ window.Inside = function (opt) {
         g.fillStyle = rgb(e); for (d = 1; d < q; d++) { path(i, z + th * d / q); g.fill(); }
         path(i, z + th); g.fillStyle = rgb(c); g.fill(); g.strokeStyle = 'rgba(255,250,238,' + (.10 + .26 * t).toFixed(2) + ')'; g.lineWidth = .8; g.stroke(); z += th;
       }
+      tip = [ox + lx.x * .6 * s, oy - z * cz * s];
       // 还没读到的，只是画在纸上的等高线
       var lit = z && (function (c) { return c[0] * .3 + c[1] * .59 + c[2] * .11 < 170; })(tone(Math.pow((i - 1) / (N - 1), .8))); // 下面那层深，线就用浅的
       for (; i < N; i++) { path(i, z); g.strokeStyle = lit ? 'rgba(247,241,230,.46)' : 'rgba(94,84,64,.5)'; g.lineWidth = .9; g.stroke(); }
@@ -59,7 +60,9 @@ window.Inside = function (opt) {
         g.fillStyle = '#B84B2A'; g.beginPath(); g.moveTo(fx, fy - T); g.quadraticCurveTo(fx + w * .5, fy - T + 1 + wave, fx + w, fy - T + 7 * s - wave); g.quadraticCurveTo(fx + w * .5, fy - T + 10 * s + wave * .6, fx, fy - T + 14 * s); g.closePath(); g.fill();
       }
     }
-    btn.addEventListener('click', function () { // 换一座
+    var taps = 0, tapped = -1e9;
+    btn.addEventListener('click', function (e) { // 换一座；连着点五下，它就喷了
+      taps = e.timeStamp - tapped < 700 ? taps + 1 : 1; tapped = e.timeStamp; if (taps === 5 && window.Bits && !matchMedia('(prefers-reduced-motion: reduce)').matches) { taps = 0; var R = btn.getBoundingClientRect(), hot = cur.ramp.map(rgb).concat('#DFAC46', '#B84B2A'); [0, 130, 290].forEach(function (t, i) { setTimeout(function () { if (btn.isConnected) Bits.burst(R.left + tip[0], R.top + tip[1], { n: 13 - i * 2, colors: hot, angle: -Math.PI / 2, spread: .9 + i * .25, power: 620 - i * 90, life: 1350, size: 13, g: 760 }); }, t); }); grow.go(grow.to); grow.v = -7; yaw.go(yaw.to); yaw.v = 9; }
       var ramp = ++n % 4, f = {}; f.rings = cur.rings.map(function (p, i) { return p.map(function (q, j) { return [mix(old.rings[i][j][0], q[0], morph.x), mix(old.rings[i][j][1], q[1], morph.x)]; }); }); f.ramp = cur.ramp.map(function (c, i) { return blend(old.ramp[i], c, morph.x); }); f.h = mix(old.h, cur.h, morph.x);
       old = f; cur = mountain((Math.random() * 4294967296) >>> 0, ramp, N); morph.set(0); morph.go(1);
     });

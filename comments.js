@@ -51,12 +51,19 @@ window.Talk = function (opt) {
     out += esc(s.slice(last)).replace(/\n/g, '<br>');
     return out;
   }
-  function oldItemHTML(m, isReply) {
-    var host = m.siteUrl ? shortHost(m.siteUrl) : '';
-    var site = host ? '<span class="talk-site-wrap">' + linkHTML(m.siteUrl, host, 'talk-site') + '</span>' : '';
-    var rep = m.replyNote ? '<em class="talk-reply-note">' + esc(m.replyNote) + '</em>' : (isReply && m.replyTo ? '<em class="talk-reply-to">回复 ' + esc(m.replyTo) + '</em>' : '');
-    var cls = (m.isAuthor ? 'mine' : '') + (isReply ? (m.isAuthor ? ' ' : '') + 'is-reply' : '');
-    return '<li id="' + esc(m.id) + '"' + (cls ? ' class="' + cls + '"' : '') + '><i class="talk-stamp" aria-hidden="true">' + (m.isAuthor ? '生' : '') + '</i><p class="talk-by"><b>' + esc(m.author) + '</b>' + (m.isAuthor ? '<em>' + esc(m.role) + '</em>' : '') + rep + site + '<time datetime="' + esc(m.date.replace(' ', 'T')) + '">' + esc(m.date.replace(/-/g, '.')) + '</time></p><p class="talk-text">' + richTextHTML(m.text) + '</p></li>';
+  // 旧评论的正文。申请友链的多半写成「名称：…」一行一样，前面那几个字调淡，字一个不改
+  function oldTextHTML(raw) {
+    return String(raw == null ? '' : raw).split('\n').map(function (l) {
+      var m = l.match(/^(\s*[^\s:：，。,.!！?？\/]{1,10}\s*[:：])(?!\/\/)(\s*\S[\s\S]*)$/);
+      return '<span class="ln">' + (m ? '<i class="lk">' + esc(m[1]) + '</i>' + richTextHTML(m[2]) : richTextHTML(l) || '&nbsp;') + '</span>';
+    }).join('');
+  }
+  function oldItemHTML(m, root) { // root：这一串的楼主；自己就是楼主时不传
+    var host = m.siteUrl ? shortHost(m.siteUrl) : '', cls = 'old-say' + (m.isAuthor ? ' mine' : '') + (root ? ' is-reply' : '');
+    var face = m.isAuthor ? '<i class="talk-stamp" aria-hidden="true">生</i>' : window.Postage ? Postage.html(m.author, '', 'talk-post-stamp') : '<i class="talk-stamp" aria-hidden="true"></i>';
+    var rep = m.replyNote ? '<em class="talk-reply-note">' + esc(m.replyNote) + '</em>' : root && m.replyTo && m.parentId !== root.id ? '<em class="talk-reply-to">回复 ' + esc(m.replyTo) + '</em>' : ''; // 直接回楼主的，线已经连着了，不再写一遍
+    return '<div id="' + esc(m.id) + '" class="' + cls + '">' + face + '<p class="talk-by"><b>' + esc(m.author) + '</b>' + (m.isAuthor ? '<em class="old-role">' + esc(m.role) + '</em>' : '') + rep + (host ? linkHTML(m.siteUrl, host, 'talk-site') : '') +
+      '<time datetime="' + esc(m.date.replace(' ', 'T')) + '" title="' + esc(m.date.replace(/-/g, '.')) + '">' + esc(m.date.split(' ')[0].replace(/-/g, '.')) + '</time></p><div class="talk-text">' + oldTextHTML(m.text) + '</div></div>';
   }
   function groupThreads(items) {
     var byId = {}, threads = [], rootOf = {};
@@ -76,27 +83,25 @@ window.Talk = function (opt) {
     });
     return threads;
   }
+  // 一串对话一张信笺，按楼主开口的年份分段；太长就先露五张，剩下的叠在底下
   function oldHTML(o) {
-    var items = o.items || [], threads = groupThreads(items);
-    var threaded = threads.some(function (th) { return th.replies.length > 0; });
-    var limit = o.collapseAfter || 5;
-    var shouldFold = threads.length > limit || items.length > 6;
-    var head = shouldFold ? threads.slice(0, limit) : threads;
-    var rest = shouldFold ? threads.slice(limit) : [];
-    var restCount = rest.reduce(function (acc, th) { return acc + 1 + th.replies.length; }, 0);
-    var countText = items.length > 4 ? '共 ' + items.length + ' 条 · 只读' : '只读';
-    var renderList = function (list) {
-      if (!threaded) return '<ol class="talk-old-list">' + list.map(function (th) { return oldItemHTML(th.root, false); }).join('') + '</ol>';
-      return '<ol class="talk-old-list is-threaded">' + list.map(function (th) {
-        var r = th.replies.length ? '<ol class="talk-replies">' + th.replies.map(function (m) { return oldItemHTML(m, true); }).join('') + '</ol>' : '';
-        return '<li class="talk-thread"><div class="talk-thread-root">' + oldItemHTML(th.root, false).replace(/^<li\b/, '<div').replace(/<\/li>$/, '</div>') + '</div>' + r + '</li>';
-      }).join('') + '</ol>';
-    };
-    var moreHTML = rest.length
-      ? '<div class="talk-old-rest" hidden>' + renderList(rest) + '</div>' +
-        '<button class="talk-old-toggle" type="button" aria-expanded="false" data-rest="' + restCount + '"><span>展开其余 ' + restCount + ' 条旧站留档</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>'
-      : '';
-    return '<section class="talk-old' + (rest.length ? ' has-more' : '') + '" aria-label="' + esc(o.label) + '，只读"><h3>' + esc(o.label) + '<small>' + esc(countText) + '</small></h3>' + renderList(head) + moreHTML + '</section>';
+    var items = o.items || [], threads = groupThreads(items), limit = o.collapseAfter || 5, fold = threads.length > limit || items.length > 6, head = fold ? threads.slice(0, limit) : threads, rest = fold ? threads.slice(limit) : [];
+    var name = String(o.label).split(' · '), left = rest.reduce(function (n, th) { return n + 1 + th.replies.length; }, 0), years = [], seen = '', faces = [];
+    function yearOf(th) { return th.root.date.slice(0, 4); }
+    threads.forEach(function (th) { var y = yearOf(th), q = years[years.length - 1]; if (!q || q.y !== y) years.push(q = { y: y, n: 0 }); q.n += 1 + th.replies.length; });
+    items.forEach(function (m) { if (!m.isAuthor && faces.indexOf(m.author) < 0) faces.push(m.author); });
+    function slip(th) {
+      return '<li class="talk-thread"><article class="old-slip">' + oldItemHTML(th.root) + (th.replies.length ? '<ol class="talk-replies">' + th.replies.map(function (m) { return '<li>' + oldItemHTML(m, th.root) + '</li>'; }).join('') + '</ol>' : '') + '</article></li>';
+    }
+    function run(list) { // 换了一年，就插一枚年份签
+      var out = '', on = false; list.forEach(function (th) { var y = yearOf(th); if (y !== seen || !on) { if (on) out += '</ol>'; if (y !== seen && years.length > 1) out += '<h4 class="old-year" data-y="' + y + '"><b>' + y + '</b></h4>'; out += '<ol class="talk-old-list">'; seen = y; on = true; } out += slip(th); });
+      return out + (on ? '</ol>' : '');
+    }
+    return '<section class="talk-old' + (rest.length ? ' has-more' : '') + '" aria-label="' + esc(o.label) + '，只读"><header class="old-head"><h3>' + esc(name[0]) + '<small>' + (years.length > 1 ? items.length + ' 条，' : name[1] ? esc(name[1]) + '，' : '') + '只读</small></h3>' +
+      (faces.length > 5 ? '<p class="old-faces" aria-hidden="true">' + faces.slice(0, 7).map(function (n) { return window.Postage ? Postage.html(n) : ''; }).join('') + '</p>' : '') +
+      (years.length > 1 ? '<p class="old-years">' + years.map(function (q) { return '<button type="button" class="old-go" data-y="' + q.y + '" aria-label="翻到 ' + q.y + ' 年，' + q.n + ' 条"><b>' + q.y + '</b><i style="--w:' + (q.n / items.length).toFixed(3) + '"></i></button>'; }).join('') + '</p>' : '') +
+      '</header><div class="old-body">' + run(head) +
+      (rest.length ? '<div class="talk-old-rest" hidden>' + run(rest) + '</div><button class="talk-old-toggle" type="button" aria-expanded="false" data-rest="' + left + '"><i class="old-pile" aria-hidden="true"><u></u><u></u><u></u></i><span>展开其余 ' + left + ' 条</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l7 4 7-4M5 12l7 4 7-4M5 18l7 4 7-4"/></svg></button>' : '') + '</div></section>';
   }
   function html(id, x) {
     if (!has(id, x)) return ''; var kind = kindOf(id, x), term = termOf(id, x), old = OLD[term];
@@ -114,8 +119,10 @@ window.Talk = function (opt) {
     P.click = function (e) {
       var tog = e.target.closest('.talk-old-toggle');
       if (tog) return toggleOld(P, tog);
+      var yr = e.target.closest('.old-go'); if (yr) return goYear(P, yr);
       if (e.target.closest('.talk-fold')) fold(P);
       else if (e.target.closest('.talk-again')) mount(P);
+      var b = e.target.closest('.talk-mail'); if (b && opt.mail) { b.classList.add('open'); opt.mail(b); setTimeout(function () { b.classList.remove('open'); }, 1600); } // 信封里折着一只纸飞机
     };
     root.addEventListener('click', P.click);
     state(P, 'idle'); P.n.textContent = ''; root.removeAttribute('data-some'); if (root.hasAttribute('data-folded') !== folded) show(P);
@@ -163,24 +170,38 @@ window.Talk = function (opt) {
   // 连不上时的那张纸：away 是本来就不在线上，lost 是在线上但没连通
   function note(P, why) {
     var lost = why === 'lost'; if (lost && !P.seen && P.frame) clearTimeout(P.late); // iframe 先留着，晚到也认
-    P.note.innerHTML = '<svg viewBox="0 0 88 60" aria-hidden="true"><path class="a" d="M4 12l78-4 2 44-79 4z"/><path class="b" d="M4 12l41 25L82 8"/><path class="c" d="M60 40l9-2 3 8-10 3z"/></svg><div><p><b>' + (lost ? '评论没连上' : '评论在线上那份里') + '</b>' + (lost ? 'Giscus 或 GitHub 这会儿到不了，正文不受影响。' : '打开 syal.site，用 GitHub 登录就能写。') + '</p><p class="talk-acts">' + (lost ? '<button class="talk-again" type="button">再试一次</button>' : '') + '<a href="' + BOARD + '" target="_blank" rel="noopener" title="' + SET.repo + '">去 GitHub Discussions 看</a></p></div>';
+    P.note.innerHTML = '<button class="talk-mail" type="button" aria-label="拆开这封信"><svg viewBox="0 0 88 60" aria-hidden="true"><path class="d" d="M4 12l41-24L82 8z"/><path class="a" d="M4 12l78-4 2 44-79 4z"/><path class="b" d="M4 12l41 25L82 8"/><path class="c" d="M60 40l9-2 3 8-10 3z"/></svg></button><div><p><b>' + (lost ? '评论没连上' : '评论在线上那份里') + '</b>' + (lost ? 'Giscus 或 GitHub 这会儿到不了，正文不受影响。' : '打开 syal.site，用 GitHub 登录就能写。') + '</p><p class="talk-acts">' + (lost ? '<button class="talk-again" type="button">再试一次</button>' : '') + '<a href="' + BOARD + '" target="_blank" rel="noopener" title="' + SET.repo + '">去 GitHub Discussions 看</a></p></div>';
     P.note.hidden = false; state(P, why); if (!lost) return;
     if (!P.again) { P.again = function () { if (page === P && !P.seen) mount(P); }; addEventListener('online', P.again); }
   }
 
-  function toggleOld(P, btn) {
-    var box = btn.closest('.talk-old'); if (!box) return;
-    var rest = $('.talk-old-rest', box); if (!rest) return;
-    var open = rest.hidden;
-    rest.hidden = !open;
-    box.toggleAttribute('data-old-open', open);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    var label = $('span', btn);
-    if (label) label.textContent = open ? '收起旧站留档' : '展开其余 ' + (btn.dataset.rest || '') + ' 条旧站留档';
-    if (!open) {
-      var top = box.getBoundingClientRect().top;
-      if (top < 80) P.sc.scrollTo({ top: Math.max(0, P.sc.scrollTop + top - 110), behavior: still.matches ? 'auto' : 'smooth' });
+  /* ---------- 旧留言：像一册手风琴，一折折翻下来，再一折折叠回去 ---------- */
+  var FLAT = { transform: 'none', opacity: 1 };
+  function toggleOld(P, btn, year) {
+    var box = btn.closest('.talk-old'), rest = box && $('.talk-old-rest', box), open = rest && rest.hidden, sc = P.sc; if (!rest || P.bend) return;
+    function label() { box.toggleAttribute('data-old-open', open); btn.setAttribute('aria-expanded', open); $('span', btn).textContent = open ? '收起' : '展开其余 ' + btn.dataset.rest + ' 条'; }
+    function seen() { var h = sc.clientHeight; return [].filter.call(rest.querySelectorAll('.old-slip, .old-year'), function (n) { var r = n.getBoundingClientRect(); return r.bottom > 0 && r.top < h * 1.2; }); }
+    if (open) {
+      rest.hidden = false; label(); if (year) return; if (still.matches) return;
+      var full = rest.offsetHeight, far = Math.min(full, sc.clientHeight * 1.15); // 屏幕外面那截不用演
+      P.bend = rest.animate([{ height: '0px' }, { height: far + 'px' }], { duration: 820, easing: 'cubic-bezier(.32,.12,.2,1)' }); rest.classList.add('bending');
+      seen().slice(0, 9).forEach(function (n, i) { var d = i % 2 ? 1 : -1; n.animate([{ transform: 'rotateX(' + d * 84 + 'deg)', opacity: 0, filter: 'brightness(.72)', easing: 'linear' }, { transform: 'rotateX(' + d * 74 + 'deg)', opacity: 1, filter: 'brightness(.78)', offset: .14, easing: 'cubic-bezier(.4,.1,.3,1)' }, { transform: 'rotateX(' + d * -6 + 'deg)', opacity: 1, filter: 'brightness(1.01)', offset: .74, easing: 'ease-in-out' }, { transform: 'none', opacity: 1, filter: 'none' }], { duration: 720, delay: i * 74, fill: 'backwards' }); });
+      P.bend.onfinish = P.bend.oncancel = function () { P.bend = null; rest.classList.remove('bending'); };
+      return;
     }
+    function shut() { // 叠好以后，把人带回这叠纸跟前
+      P.bend = null; rest.hidden = true; label(); var r = btn.getBoundingClientRect(), y = sc.clientHeight * .6; if (r.top < 120 || r.top > sc.clientHeight - 90) sc.scrollTop += r.top - y;
+      if (!still.matches) btn.animate([{ transform: 'translateY(-16px)' }, { transform: 'translateY(4px)', offset: .55 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
+    }
+    if (still.matches) return shut();
+    var list = seen(), n = list.length; list.forEach(function (el, i) { el.animate([FLAT, { transform: 'rotateX(' + (i % 2 ? 82 : -82) + 'deg)', opacity: 0 }], { duration: 230, delay: (n - 1 - i) * 26, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }); });
+    P.bend = { cancel: shut }; setTimeout(function () { list.forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); }); if (P.bend) shut(); }, 240 + n * 26);
+  }
+  function goYear(P, b) {
+    var box = b.closest('.talk-old'), at = $('.old-year[data-y="' + b.dataset.y + '"]', box), tog = $('.talk-old-toggle', box); if (!at) return;
+    if (at.closest('[hidden]')) toggleOld(P, tog, true);
+    var top = P.sc.scrollTop + at.getBoundingClientRect().top - (matchMedia('(max-width: 860px)').matches ? 76 : 104); P.sc.scrollTo({ top: top, behavior: still.matches ? 'auto' : 'smooth' });
+    if (!still.matches) $('b', at).animate([{ transform: 'none' }, { transform: 'translateY(-9px) rotate(-3deg)', offset: .4 }, { transform: 'none' }], { duration: 560, delay: 380, easing: 'cubic-bezier(.3,.6,.2,1.2)' });
   }
 
   function show(P) { P.root.toggleAttribute('data-folded', folded); P.fold.setAttribute('aria-expanded', !folded); P.fold.setAttribute('aria-label', folded ? '展开评论' : '折起评论'); P.sheet.firstElementChild.inert = folded; }

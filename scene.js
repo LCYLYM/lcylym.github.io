@@ -208,7 +208,16 @@ window.Scene = function (opt) {
       var q = P.ridge, s = q[2], g = G.land; if (!s) return;
       function put(y, f, lay, lower, sy) { return function () { var u = g.u; return chain(M.move(q[0], q[1] + y * s * u, lay + .4 + (lower || 0) * s * u), M.rx(-f * rad * u), M.scale(s, s * (1 - (sy == null ? .42 : sy) * u), 1 + 4 * u)); }; }
       function ridge(h, step, jag, seed) { var r = rnd(seed), p = [], x; for (x = -900; x <= 2500; x += step) p.push([x, -h(x) - (r() - .5) * jag]); p.push([2500, 0], [-900, 0]); return p; }
-      solid(g, disc(58, 60).map(function (p) { return [p[0] + 446, p[1] - 146]; }), { c: '#B84B2A', put: put(16, 62, 0, -34, .06) });
+      // 太阳是一枚纸硬币：点一下抛起来，转到侧面那一刻换颜色，落回去就是月亮
+      var seat = put(16, 62, 0, -34, .06), coin = solid(g, disc(58, 60), { c: '#B84B2A', put: function () {
+        var k = dusk.x, n = Math.round(k * 3), a = (k * 3 - n) * Math.PI, c = COIN[n % 2]; coin.c = c[0]; coin.e = c[1]; L.sun.m = chain(seat(), M.move(446, -146 - 26 * k - Math.sin(k * Math.PI) * 118, Math.abs(Math.sin(a)) * 58 + Math.sin(k * Math.PI) * 60)); return a ? chain(L.sun.m, M.rz(.3), M.ry(a), M.rz(-.3)) : L.sun.m;
+      } }); L.sun = { r: 58, m: M.id(), at: function () { return L.sun.m; } };
+      // 夜里桌面空着的地方落下几颗纸星星；立起来的时候它们是悬着的
+      (function () {
+        var r = rnd(tall ? 31 : 77), n = tall ? 13 : 30, i, tries = 0, got = [], land = Object.keys(out).map(function (i) { return out[i]; }); function within(x, y, p) { var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; }
+        while (got.length < n && tries++ < 900) { var x = 24 + r() * (set.W - 48), y = 26 + r() * (q[1] - 240 * s - 26), a = (tall ? 4.6 : 7) + r() * (tall ? 4 : 8); if (!tall && x < 450 && y > 280 && y < 510 || tall && y < 330 && x < 260 || land.some(function (p) { return [[0, 0], [a, a], [-a, a], [a, -a], [-a, -a]].some(function (d) { return within(x + d[0] * 1.4, y + d[1] * 1.4, p); }); }) || got.some(function (b) { return Math.hypot(b[0] - x, b[1] - y) < (tall ? 40 : 92); })) continue; got.push([x, y, a, r()]); }
+        got.forEach(function (b, i) { var p = [], j; for (j = 0; j < 8; j++) { var w = j % 2 ? b[2] * .36 : b[2] * (j % 4 ? .8 : 1.2); p.push([Math.sin(j / 8 * 6.2832) * w, -Math.cos(j / 8 * 6.2832) * w]); } var part = solid(g, p, { c: i % 4 ? '#FBEFCB' : '#EBC476', grain: .1, put: function () { var v = clamp(dusk.x * 2 - b[3] * .9); part.hide = v < .01; return chain(M.move(b[0], b[1], .6 + g.u * (40 + b[3] * 110) * L.k), M.rx(-g.u * .9), M.rz((1 - v) * 2.4 + (b[3] - .5) * .5), M.scale(v, v, 1.6)); } }); });
+      })();
       solid(g, ridge(function (x) { return 150 + 46 * Math.sin(x / 128 + 1.1) + 26 * Math.sin(x / 61 + 2.2); }, 13, 6, 5), { c: '#7A8A76', put: put(24, 58, .5) });
       var pk = [[-900, 60], [-760, 128], [-600, 66], [-430, 150], [-240, 72], [-60, 104], [40, 62], [136, 142], [292, 70], [430, 168], [612, 72], [700, 108], [776, 66], [894, 158], [1040, 70], [1128, 182], [1330, 64], [1440, 126], [1560, 70], [1700, 150], [1900, 60], [2100, 140], [2500, 60]], r = rnd(9), line = [];
       for (var i = 0; i < pk.length - 1; i++) for (var j = 0; j < 9; j++) { var t = j / 9; line.push([pk[i][0] + (pk[i + 1][0] - pk[i][0]) * t, -(pk[i][1] + (pk[i + 1][1] - pk[i][1]) * t) + (j ? (r() - .5) * 7 : 0)]); }
@@ -289,7 +298,7 @@ window.Scene = function (opt) {
   function size(q) { var cw = Math.round(W * dpr * q), ch = Math.round(H * dpr * q); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; } }
   // 动着的时候影子少采几次样、只画屏幕里看得见的那一段；一停下来就用全套重画一帧，静止画面和原来一样
   var held = false, wasMoving = false, lap = 0, laps = [];
-  function moving() { return held || sT.on || sN.on || sY.on || (sx.on || sy.on) && high() || Object.keys(hover).some(function (i) { return hover[i].on; }); }
+  function moving() { return held || dusk.on || sT.on || sN.on || sY.on || (sx.on || sy.on) && high() || Object.keys(hover).some(function (i) { return hover[i].on; }); }
   function pace(mv) { // 连着三十来帧都赶不上，说明这块显卡吃力：等停稳了把画布精度降一档，只降一次
     var now = performance.now(); if (mv && lap && now - lap < 400) laps.push(now - lap); lap = mv ? now : 0; if (isSoft || eased || laps.length < 32) return; if (mv) return;
     var a = laps.slice().sort(function (x, y) { return x - y; }); laps = []; if (a[a.length >> 1] > 24) { eased = true; qScale = .75; size(qScale); shadowDirty = true; render(); } // 改尺寸会清空画布，当场补一帧
@@ -299,7 +308,7 @@ window.Scene = function (opt) {
     if (mv !== wasMoving) { wasMoving = mv; stage.classList.toggle('moving', mv); }
     stale = false; pose(); camera();
     if (gl) {
-      var isFlat = T === 0 && !hop;
+      var isFlat = T === 0 && !hop && !dusk.on;
       Object.keys(G).forEach(function (i) { if (G[i].h) isFlat = false; });
       S.flat = isFlat; S.fast = mv && !isFlat; S.clip = null; if (narrow.matches && !isFlat) { var ky = canvas.height / H, up = top(); S.clip = [Math.max(0, Math.floor((up - 90) * ky)), Math.min(canvas.height, Math.ceil((up + innerHeight + 90) * ky))]; if (S.clip[1] <= S.clip[0]) S.clip = null; }
       parts.forEach(function (p) { p.m = p.put(); p.glow = p.g && p.g.h > 0 ? p.g.h * .035 : 0; });
@@ -367,7 +376,12 @@ window.Scene = function (opt) {
   function high() { return T > 0 || Object.keys(G).some(function (i) { return G[i].h; }); } // 全躺平时没有高低，指针动也不必重画
   function hot(id) { return hover[id] || (hover[id] = Spring(0, .42, function (v) { if (G[id]) G[id].h = v; dirty(); })); }
 
+  // 白天和夜里：0 是太阳，1 是月亮
+  var COIN = [['#B84B2A'], ['#F6E7BE']].map(function (c) { c = hex(c[0]); return [c, mix(c, CORE, .5)]; }), dusk = Spring(0, 1.05, function () { shadowDirty = true; dirty(); });
+
   var api = {
+    dusk: function (on) { if (on !== undefined) dusk.go(on ? 1 : 0); return dusk.x; }, night: function () { return dusk.to === 1; }, sun: function () { return L.sun; },
+    lights: function () { var a = M.mul(px, L.sun.m), c = at(a, 0, 0, 1), e = at(a, 0, -L.sun.r, 1), o = [1e9, 1e9, -1e9, -1e9], z = G.essays.z + G.essays.th; L.out.essays.forEach(function (q) { var v = at(px, q[0], q[1], z); o = [Math.min(o[0], v[0]), Math.min(o[1], v[1]), Math.max(o[2], v[0]), Math.max(o[3], v[1])]; }); var w = o[2] - o[0], h = o[3] - o[1]; return { moon: [c[0], c[1], Math.hypot(e[0] - c[0], e[1] - c[1])], room: [(o[0] + o[2]) / 2, (o[1] + o[3]) / 2 - h * (.05 + .28 * Math.min(1, T)), Math.min(h * .52 + w * .06, w * .5) * (narrow.matches ? 1 - .18 * Math.min(1, T) : 1)] }; },
     ok: !!gl, faces: faces, waiting: function () { return 0; }, cost: function () { return cost; }, layout: layout, dirty: dirty,
     T: function () { return T; }, yaw: function () { return yaw; }, to: function () { return sT.to; },
     raise: function (on, slow, v) { order.apply(null, api.origin || []); api.origin = null; go(on, slow ? 1.15 : (on ? .56 : .50), slow ? .74 : (on ? .68 : .66), v); if (!on) sY.go(0); },

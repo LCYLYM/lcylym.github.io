@@ -8,8 +8,8 @@ window.Friends = function (opt) {
   function norm(s) { s = String(s).toLowerCase(); return s.normalize ? s.normalize('NFKC') : s; }
   var title = {}, INK = { pinned: '#B84B2A', tech: '#18424D', blog: '#5B6A58', archive: '#B9822A', write: '#5B6A58', make: '#A9421F', look: '#B9822A', tool: '#18424D' }, SPARE = ['#B84B2A', '#18424D', '#5B6A58', '#B9822A'], tint = {};
   D.groups.forEach(function (g, i) { title[g.id] = g.t; tint[g.id] = INK[g.id] || SPARE[i % 4]; });
-  var F = window.Folds, DEALT = F.deal(D.list.length); // 每次打开重新发一轮纸活，这一趟里不再变，活页和名册上是同一件
-  var list = D.list.map(function (f, i) { return { i: i, f: f, v: DEALT[i], key: norm([f.name, f.domain, f.apexDomain || '', f.desc, title[f.group] || '', f.monogram].join('\n')) }; });
+  var F = window.Folds;
+  var list = D.list.map(function (f, i) { return { i: i, f: f, key: norm([f.name, f.domain, f.apexDomain || '', f.desc, title[f.group] || '', f.monogram].join('\n')) }; });
   // 四种印面：都是手刻的，边不会一样
   var CUTS = [[[6, 16], [30, 4], [70, 6], [95, 22], [94, 74], [72, 95], [26, 94], [5, 70]], [[8, 8], [54, 3], [92, 12], [97, 52], [88, 92], [46, 97], [9, 88], [3, 46]], [[4, 28], [24, 6], [66, 3], [94, 16], [96, 66], [80, 93], [36, 96], [8, 80]], [[12, 6], [50, 6], [90, 4], [95, 40], [96, 88], [58, 94], [14, 97], [4, 54]]].map(function (p) {
     return 'polygon(' + SH.pebble(p, 0, .36).filter(function (_, i) { return i % 4 === 0; }).map(function (q) { return q[0].toFixed(1) + '% ' + q[1].toFixed(1) + '%'; }).join(',') + ')'; });
@@ -20,7 +20,7 @@ window.Friends = function (opt) {
     if (!av) return '<span class="link-card-avatar' + (sizeCls ? ' ' + sizeCls : '') + '" data-fallback="1">' + badge + fold(e) + '</span>';
     return '<span class="link-card-avatar' + (sizeCls ? ' ' + sizeCls : '') + '">' + badge + '<img src="' + esc(av) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>';
   }
-  function fold(e) { return F.svg(e.v, tint[e.f.group] || SPARE[0], String(e.f.monogram || e.f.name.charAt(0))); }
+  function fold(e) { return Postage.html(e.f.name, String(e.f.monogram || e.f.name.charAt(0))); } // 按站名定的一枚邮票，和旧留言里是同一套；票面上那件纸活照旧会动
   var late = 0;
   function bindAvatarFallback(rootEl) {
     all('.link-card-avatar img', rootEl).forEach(function (im) {
@@ -118,7 +118,7 @@ window.Friends = function (opt) {
   function enter(el, sc, quick) {
     if (page && page.el === el) return; leave();
     if (el._book) { page = el._book; page.ready = true; page.watch.start(); page.ro.observe($('.kinds', el)); under(true); return; } // 还没收完又点回来：是同一本册子，接着用，别再绑一遍
-    var P = page = el._book = { el: el, sc: sc, g: '', input: $('.find-box input', el), count: $('.count', el), wipe: $('.wipe', el), none: $('.none', el), draw: $('.draw', el), finder: $('.finder', el), body: $('.book-body', el), deck: $('.deck', el), rows: all('.book-body li', el), secs: all('section', el), shown: list.slice(), seen: [], seq: [], leaves: [] };
+    var P = page = el._book = { el: el, sc: sc, g: '', input: $('.find-box input', el), count: $('.count', el), wipe: $('.wipe', el), none: $('.none', el), draw: $('.draw', el), finder: $('.finder', el), body: $('.book-body', el), deck: $('.deck', el), rows: all('.book-body li', el), secs: all('.book-body section', el), shown: list.slice(), seen: [], seq: [], leaves: [] };
     P.rows.sort(function (a, b) { return a.dataset.i - b.dataset.i; }).forEach(function (r) { r._e = list[+r.dataset.i]; r._k = ''; });
     var u = $('.under', el), put = function () { u.style.transform = 'translate3d(' + P.ux.x.toFixed(2) + 'px,0,0)'; u.style.width = P.uw.x.toFixed(2) + 'px'; }; P.ux = Spring(0, .42, put0); P.uw = Spring(0, .42, put0); P.ux.eps = P.uw.eps = .05; function put0() { if (P.uw) put(); }
     P.at = Spring(0, .95, turn); P.at.eps = .006; P.peek = Spring(0, .5, turn); P.roll = Spring(0, .8, function (v) { if (P.rolling) sc.scrollTop = v; }); P.roll.eps = .4;

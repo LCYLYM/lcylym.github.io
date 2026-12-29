@@ -12,10 +12,16 @@
 
   /* ---------- 首页：纸模型在画布上，字和链接仍是网页自己的，跟着纸面一起倾斜 ---------- */
   var lifts = {}, spots = {}, roomHome = $('#room'), mark = $('#mark'), markTo = $('b', mark), inn = 0, spot = '';
-  var draw = window.Mark($('svg', mark), CATS), scene = window.Scene({ canvas: $('#paper'), stage: home, narrow: narrow, still: still, touch: touch, onbuild: dress, onframe: paintMark, onmove: posture, onflat: function () { document.documentElement.classList.add('flat'); label(); } });
+  var draw = window.Mark($('svg', mark), CATS), scene = window.Scene({ canvas: $('#paper'), stage: home, narrow: narrow, still: still, touch: touch, onbuild: dress, onframe: function () { paintMark(); lights(); }, onmove: posture, onflat: function () { document.documentElement.classList.add('flat'); home.classList.remove('night'); if (veil) { veil.remove(); veil = null; } var b = $('.sun', board); if (b) b.remove(); label(); } });
   var peep = Spring(0, .6, function () { if (inn) paintMark(); }); // 在内页里，小标记会朝指针那边转一点
   function paintMark() { draw(scene.T() * (1 - inn) + .62 * inn, scene.yaw() * (1 - inn) + peep.x * inn, spot, inn); }
   addEventListener('pointermove', function (e) { if (stack.length && e.pointerType === 'mouse' && !still.matches) peep.go((.5 - e.clientX / innerWidth) * 1.1); }, { passive: true });
+  // 点一下山后面的太阳：抛起来翻个面，落回去是月亮，桌上就入夜了；窗里的灯和月亮把周围照亮。再点一下天亮
+  var veil = null;
+  function lights() {
+    var k = scene.dusk(); if (!k) { if (veil && !scene.night()) { veil.remove(); veil = null; } return; } if (!veil) { veil = document.createElement('div'); veil.className = 'dusk'; home.insertBefore(veil, board); }
+    var a = scene.lights(), p = { '--mx': a.moon[0], '--my': a.moon[1], '--mr': a.moon[2], '--rx': a.room[0], '--ry': a.room[1], '--rr': a.room[2] }; Object.keys(p).forEach(function (n) { veil.style.setProperty(n, p[n].toFixed(1) + 'px'); }); veil.style.opacity = k.toFixed(3);
+  }
   function posture(t) { // 立着的时候，手指归模型；平放的时候，手指归页面
     var up = t > .2 || scene.to() === 1; if (up === home.classList.contains('up')) return; home.classList.toggle('up', up); hold(); label();
   }
@@ -38,6 +44,8 @@
   function dress(L) {
     var F = scene.faces, M = scene.M; F.length = 0; all('.hit', board).forEach(function (h) { h.remove(); });
     function fit(el, poly) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; poly.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); el.style.width = x1 - x0 + 'px'; el.style.height = y1 - y0 + 'px'; el.style.clipPath = css(poly.map(function (p) { return [p[0] - x0, p[1] - y0]; })); return [x0, y0]; }
+    if (scene.ok && L.sun) { var sun = $('.sun', board); if (!sun) { sun = document.createElement('button'); sun.type = 'button'; sun.className = 'sun'; sun.setAttribute('aria-label', '把太阳翻个面'); sun.setAttribute('aria-pressed', 'false'); sun.addEventListener('click', function () { var on = !scene.night(); scene.dusk(on); home.classList.toggle('night', on); sun.setAttribute('aria-pressed', on); }); board.prepend(sun); } // 垫在几块卵石下面，只有露出来的那一角能点
+      F.push({ el: sun, at: function () { return M.mul(scene.sun().at(), M.move(-58, -58, 0)); } }); }
     F.push({ el: roomHome, at: scene.room }); roomHome.style.width = L.P.room.w + 'px';
     F.push({ el: $('.title', board), at: function () { return narrow.matches ? M.move(0, -20 * Math.min(1, scene.T()), 0) : M.id(); } /* 手机上立起来时往上让一点，别压着拱门 */ }, { el: $('#room-spot'), at: scene.spotOf });
     CATS.forEach(function (c) { var el = lifts[c.id].el, o = fit(el, L.out[c.id]), face = scene.faceOf(c.id); el.style.setProperty('--x', -o[0] + 'px'); el.style.setProperty('--y', -o[1] + 'px'); F.push({ el: el, at: function () { return M.mul(face(), M.move(o[0], o[1], 0)); } }); });
@@ -130,10 +138,11 @@
   // 归档抽屉、长文版面、全站搜索：跟着 inside 一起进出，三条渲染的路（进页、翻篇、解锁）都会走到
   var archive = window.Archive({ still: still, narrow: narrow, esc: esc, posts: POSTS, years: ARCHIVE.years }), reader = window.Reader({ still: still });
   var seek = window.Seek({ projects: S.projects, desk: window.DESK, posts: POSTS, still: still, touch: touch, esc: esc, unlock: window.SYAL_UNLOCK, go: function (u) { from = null; location.hash = u; }, same: function () { var L = top(); if (L) seek.landed(L.el, L.sc, L.item, true); }, local: function () { var L = top(), i = L && L.id === 'links' && $('.find-box input', L.el); if (i) i.focus(); return !!i; } });
-  var talk = window.Talk ? window.Talk({ still: still, esc: esc }) : { html: function () { return ''; }, enter: function () {}, leave: function () {} }; // 评论；浏览器缓存里还是旧 index.html 时没有它，也照常能读
+  var under = window.Under ? window.Under({ still: still, narrow: narrow }) : { enter: function () {}, leave: function () {}, mail: null }; // 纸底下的彩蛋：拉到底再拉一下
+  var talk = window.Talk ? window.Talk({ still: still, esc: esc, mail: under.mail }) : { html: function () { return ''; }, enter: function () {}, leave: function () {} }; // 评论；浏览器缓存里还是旧 index.html 时没有它，也照常能读
   (function (enter, leave, read) {
-    inside.enter = function (el, sc, id, x, quick) { enter(el, sc, id, x, quick); reader.enter(el, sc, x); talk.enter(el, sc, id, x, quick); if (id === 'keep' && !x) archive.enter(el, sc, quick); else archive.leave(); seek.landed(el, sc, x, quick); };
-    inside.leave = function () { leave(); reader.leave(); archive.leave(); talk.leave(); seek.clear(); };
+    inside.enter = function (el, sc, id, x, quick) { enter(el, sc, id, x, quick); reader.enter(el, sc, x); talk.enter(el, sc, id, x, quick); if (id === 'keep' && !x) archive.enter(el, sc, quick); else archive.leave(); under.enter(el, sc, id, x, quick); seek.landed(el, sc, x, quick); };
+    inside.leave = function () { leave(); under.leave(); reader.leave(); archive.leave(); talk.leave(); seek.clear(); };
     inside.read = function () { read(); reader.read(); };
   })(inside.enter, inside.leave, inside.read);
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -467,6 +476,11 @@
   document.documentElement.style.setProperty('--face', FACE);
   // 读随笔时，指针在小窗上移动，能往屋里多看一点
   var nx = Spring(0, .7, nook), ny = Spring(0, .7, nook); function nook() { var L = top(), f = L && L.id === 'about' && $('.face img', L.el), v = nx.x || ny.x ? (nx.x * 26).toFixed(2) + 'px ' + (ny.x * 12).toFixed(2) + 'px' : ''; if (f) f.style.translate = v; else video.style.translate = v; }
+  // 戳一下「我」：晃一晃，冒几颗心；戳到第五下，整个人转一圈
+  var poked = 0; layers.addEventListener('click', function (e) {
+    var f = e.target.closest('.face'); if (!f || still.matches || !window.Bits) return; var big = !(++poked % 5), s = e.clientX < f.getBoundingClientRect().left + f.offsetWidth / 2 ? 1 : -1, i = $('img', f), K = big ? ['perspective(900px)', 'perspective(900px) rotateY(' + s * 200 + 'deg) scale(1.06)', 'perspective(900px) rotateY(' + s * 384 + 'deg)', 'perspective(900px) rotateY(' + s * 354 + 'deg)', 'perspective(900px) rotateY(' + s * 360 + 'deg)'] : ['none', 'rotate(' + s * 5 + 'deg) scale(1.05, .95)', 'rotate(' + s * -3.4 + 'deg) scale(.97, 1.03)', 'rotate(' + s * 1.6 + 'deg) scale(1.01, .99)', 'none'];
+    i.getAnimations().forEach(function (a) { a.cancel(); }); i.animate(K.map(function (t) { return { transform: t, easing: 'cubic-bezier(.3,.1,.3,1)' }; }), { duration: big ? 1050 : 620 }); Bits.burst(e.clientX, e.clientY, { n: big ? 18 : 7, heart: true, colors: ['#B84B2A', '#C4552F', '#F2ECE1'], angle: -Math.PI / 2, spread: 2, power: big ? 480 : 330, life: 1150, size: 18, g: 380 });
+  });
   layers.addEventListener('pointermove', function (e) { if (still.matches || e.pointerType !== 'mouse') return; var n = e.target.closest('.nook, .face'); if (!n) { if (nx.to || ny.to) { nx.go(0); ny.go(0); } return; } var r = n.getBoundingClientRect(); nx.go(.5 - (e.clientX - r.left) / r.width); ny.go(.5 - (e.clientY - r.top) / r.height); });
 
   scene.ready.then(function () {
