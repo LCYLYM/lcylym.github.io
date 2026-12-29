@@ -44,15 +44,44 @@
 .talk-note p { font: 400 16px/1.75 var(--serif); color: #55524a; } .talk-note b { display: block; font-size: 19px; line-height: 1.5; color: var(--ink); }
 .talk-note .talk-acts { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; color: var(--ink); } .talk-acts > * { padding: 5px 0; font: 500 16px/1.5 var(--serif); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; } .talk-acts > :hover { color: var(--terra); }
 
-/* 旧站留档：一张发黄的索引卡，标签露在外面 */
-.talk-old { position: relative; margin: 34px 0 60px; padding: 28px 30px 26px; background: #EFE4CC; border-radius: 3px 6px 5px 4px; box-shadow: 0 1px 0 #d6c5a0, 0 2px 0 #c4b085, 5px 9px 13px rgba(72, 48, 24, .11); }
-.talk-old h3 { position: absolute; left: 18px; bottom: 100%; margin-bottom: -1px; padding: 9px 26px 8px; background: #EFE4CC; clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 100%, 0 100%); font: 700 15px/1.3 var(--serif); white-space: nowrap; } .talk-old h3 small { margin-left: 10px; font: 400 12.5px/1 var(--sans); color: #6d6247; }
-.talk-old ol { display: grid; gap: 20px; } .talk-old li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; } .talk-old li.mine { margin-left: 46px; }
+/* 旧站留档：一张发黄的索引卡，标签露在外面。同时显式隔离友链页 .book 对 section / h3 / li / a 的通用样式 */
+.talk-old, .book .talk-old { position: relative; margin: 34px 0 60px; padding: 28px 30px 26px; background: #EFE4CC; border: 0; border-radius: 3px 6px 5px 4px; box-shadow: 0 1px 0 #d6c5a0, 0 2px 0 #c4b085, 5px 9px 13px rgba(72, 48, 24, .11); }
+.talk-project > .talk-old, .talk-links > .talk-old, .talk-about > .talk-old { grid-column: 1 / -1; width: 100%; max-width: 780px; margin-top: 22px; margin-bottom: 52px; }
+.talk-old.has-more, .book .talk-old.has-more { padding-bottom: 0; }
+.talk-old h3, .book .talk-old h3 { position: absolute; left: 18px; bottom: 100%; margin: 0 0 -1px; padding: 9px 26px 8px; display: inline-flex; align-items: baseline; gap: 10px; background: #EFE4CC; clip-path: polygon(11px 0, calc(100% - 11px) 0, 100% 100%, 0 100%); font: 700 15px/1.3 var(--serif); white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.talk-old h3 small, .book .talk-old h3 small { margin: 0; font: 400 12.5px/1 var(--sans); color: #6d6247; font-variant-numeric: tabular-nums; flex: none; }
+.talk-old-list { display: grid; gap: 20px; list-style: none; padding: 0; margin: 0; }
+.book .talk-old li, .talk-old li { border-top: 0; padding: 0; }
+.book .talk-old li::before, .talk-old li::before { content: none; display: none; }
+.book .talk-old li a, .talk-old li a { display: inline; grid-template-columns: none; column-gap: 0; align-content: normal; height: auto; min-height: 0; padding: 0; }
+.book .talk-old li a:hover strong, .book .talk-old li a:focus-visible strong { background-size: 0; }
+.talk-old-list > li:not(.talk-thread), .talk-thread-root > div, .talk-replies > li { display: grid; grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px; }
+.talk-old-list > li.mine:not(.talk-thread) { margin-left: 46px; }
+.talk-old-list.is-threaded { gap: 22px; }
+.talk-thread { display: grid; gap: 12px; }
+.talk-replies { display: grid; gap: 14px; margin: 0 0 0 15px; padding: 4px 0 2px 24px; border-left: 2px solid rgba(112, 92, 52, .22); list-style: none; }
+.talk-old-rest { margin-top: 22px; padding-top: 22px; border-top: 1px dashed rgba(112, 92, 52, .28); }
+.talk-old-rest[hidden] { display: none; }
+/* 纸艺折纸展开/收起钮 */
+.talk-old-toggle { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% + 60px); margin: 22px -30px 0; padding: 13px 20px; border: 0; border-top: 1px solid rgba(112, 92, 52, .22); border-radius: 0 0 5px 4px; background: linear-gradient(180deg, #E8DAC0 0%, #E1D1B2 100%); color: #4a402b; font: 600 14.5px/1.4 var(--serif); letter-spacing: .02em; cursor: pointer; transition: background-color .22s, color .22s; -webkit-tap-highlight-color: transparent; }
+.talk-old-toggle::before { content: ''; position: absolute; left: 24px; right: 24px; top: 0; height: 1px; background: rgba(255, 250, 240, .55); pointer-events: none; }
+.talk-old-toggle:hover, .talk-old-toggle:focus-visible { background: #DAC8A6; color: var(--ink); outline: none; }
+.talk-old-toggle:focus-visible { box-shadow: inset 0 0 0 2px rgba(184, 75, 42, .45); }
+.talk-old-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .36s var(--ease); }
+.talk-old[data-old-open] .talk-old-toggle svg { transform: rotate(180deg); }
 /* 旧友的邮票掉了，只剩贴过的印子；主人那枚还盖着章 */
 .talk-stamp { grid-row: 1 / span 2; width: 32px; height: 32px; margin-top: 2px; display: grid; place-items: center; font: 700 17px/1 var(--serif); border: 1.4px dashed rgba(112, 92, 52, .5); border-radius: 2px; }
+.is-reply .talk-stamp { width: 28px; height: 28px; font-size: 15px; justify-self: center; }
 .mine .talk-stamp { border: 0; border-radius: 0; background: rgba(184, 75, 42, .16); color: #A23F20; transform: rotate(-4deg); clip-path: polygon(4% 9%, 52% 0, 95% 7%, 100% 52%, 94% 96%, 48% 100%, 6% 93%, 0 46%); }
-.talk-by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font-size: 14px; line-height: 1.6; color: #6a5f45; } .talk-by b { font: 700 15.5px/1.6 var(--serif); color: #45402f; } .mine .talk-by b { color: var(--ink); } .talk-by em { font: 500 12px/1.5 var(--sans); padding: 0 6px; color: #A23F20; background: rgba(184, 75, 42, .13); border-radius: 2px; } .talk-by time { font-size: 13px; font-variant-numeric: tabular-nums; }
-.talk-text { margin-top: 1px; font: 400 17px/1.75 var(--serif); overflow-wrap: anywhere; }
+.talk-by { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; font-size: 14px; line-height: 1.6; color: #6a5f45; } .talk-by b { font: 700 15.5px/1.55 var(--serif); color: #45402f; } .mine .talk-by b { color: var(--ink); } .talk-by em { font: 500 12px/1.5 var(--sans); padding: 0 6px; color: #A23F20; background: rgba(184, 75, 42, .13); border-radius: 2px; }
+.talk-by .talk-reply-to, .talk-by .talk-reply-note { color: #5e533b; background: rgba(112, 92, 52, .11); }
+.talk-by .talk-site-wrap { font: 400 12.5px/1.4 var(--sans); }
+.talk-site { color: #6a5f45; text-decoration: underline; text-decoration-color: rgba(106, 95, 69, .4); text-underline-offset: 3px; word-break: break-all; }
+.talk-site:hover { color: #A23F20; text-decoration-color: #A23F20; }
+.talk-by time { font-size: 13px; font-variant-numeric: tabular-nums; }
+.talk-text { margin-top: 2px; font: 400 16.5px/1.75 var(--serif); overflow-wrap: anywhere; color: #2b2924; }
+.talk-link { color: #204F5B; text-decoration: underline; text-decoration-color: rgba(32, 79, 91, .38); text-underline-offset: 3px; word-break: break-all; }
+.talk-link:hover { color: #A23F20; text-decoration-color: #A23F20; }
 
 /* 友链页：翻到留言这儿，找人的细栏收到顶栏后面去；在里面打字时不收 */
 .finder { transition: transform .42s var(--out); } .talking .finder:not(:focus-within) { transform: translate3d(0, -101%, 0); }
@@ -66,6 +95,15 @@
   .wrap:has(+ .talk) { padding-bottom: 50px; } .book-body:has(+ .talk) { padding-bottom: 44px; }
   .talk-head { margin-bottom: 14px; } .talk > .talk-sheet, .talk > .talk-old { width: auto; max-width: none; margin-left: -10px; margin-right: -10px; }
   .talk-in { padding: 20px 16px 18px; } .talk-lines { inset: 28px 16px auto; } .talk-note { grid-template-columns: 64px minmax(0, 1fr); gap: 18px; } .talk-note svg { width: 64px; height: 44px; align-self: start; margin-top: 4px; }
-  .talk-old { padding: 22px 16px 20px; margin-bottom: 48px; } .talk-old li.mine { margin-left: 22px; } .talk-old li { column-gap: 12px; } .talk-text { font-size: 16.5px; }
+  .talk-old, .book .talk-old { padding: 22px 16px 20px; margin-bottom: 48px; }
+  .talk-old.has-more, .book .talk-old.has-more { padding-bottom: 0; }
+  .talk-old-list > li.mine:not(.talk-thread) { margin-left: 22px; }
+  .talk-old-list > li:not(.talk-thread), .talk-thread-root > div, .talk-replies > li { column-gap: 11px; grid-template-columns: 28px minmax(0, 1fr); }
+  .talk-stamp { width: 28px; height: 28px; font-size: 15px; }
+  .talk-replies { margin-left: 10px; padding-left: 14px; }
+  .talk-old-toggle { width: calc(100% + 32px); margin: 20px -16px 0; font-size: 14px; padding: 12px 14px; }
+  .talk-text { font-size: 15.5px; }
+  .talk-old h3, .book .talk-old h3 { padding: 8px 18px 7px; font-size: 13.5px; left: 10px; gap: 8px; }
+  .talk-old h3 small, .book .talk-old h3 small { font-size: 11.5px; }
 }
 @media (prefers-reduced-motion: reduce) { .talk-lines i { animation: none !important; } }

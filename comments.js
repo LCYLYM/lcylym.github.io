@@ -23,10 +23,80 @@ window.Talk = function (opt) {
   function has(id, x) { return !!x || id === 'about' || id === 'links'; }
   function dash(k) { return k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }); }
 
+  function safeUrl(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    if (window.Out && Out.check) return Out.check(raw);
+    if (!/^https?:\/\//i.test(raw)) return null;
+    try { var u = new URL(raw); return (u.protocol === 'http:' || u.protocol === 'https:') ? u : null; } catch (e) { return null; }
+  }
+  function linkHTML(raw, label, cls) {
+    var u = safeUrl(raw); if (!u) return esc(label || raw);
+    var at = location.hash.replace(/^#\/?/, '');
+    var href = (window.Out && Out.relay) ? Out.relay(u, at) : u.href;
+    return '<a class="' + esc(cls || 'talk-link') + '" href="' + esc(href) + '" data-out-href="' + esc(u.href) + '" target="_blank" rel="noopener noreferrer">' + esc(label || raw) + '</a>';
+  }
+  function shortHost(raw) {
+    var u = safeUrl(raw); if (!u) return '';
+    return u.hostname.replace(/^www\./i, '');
+  }
+  function richTextHTML(raw) {
+    var s = String(raw == null ? '' : raw), re = /https?:\/\/[^\s<>"'）\)]+/gi, out = '', last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      out += esc(s.slice(last, m.index)).replace(/\n/g, '<br>');
+      var hit = m[0], tail = '', t = hit.match(/[.,;，。；、!?！？]+$/);
+      if (t) { tail = t[0]; hit = hit.slice(0, -tail.length); }
+      out += linkHTML(hit, hit, 'talk-link') + esc(tail);
+      last = re.lastIndex;
+    }
+    out += esc(s.slice(last)).replace(/\n/g, '<br>');
+    return out;
+  }
+  function oldItemHTML(m, isReply) {
+    var host = m.siteUrl ? shortHost(m.siteUrl) : '';
+    var site = host ? '<span class="talk-site-wrap">' + linkHTML(m.siteUrl, host, 'talk-site') + '</span>' : '';
+    var rep = m.replyNote ? '<em class="talk-reply-note">' + esc(m.replyNote) + '</em>' : (isReply && m.replyTo ? '<em class="talk-reply-to">回复 ' + esc(m.replyTo) + '</em>' : '');
+    var cls = (m.isAuthor ? 'mine' : '') + (isReply ? (m.isAuthor ? ' ' : '') + 'is-reply' : '');
+    return '<li id="' + esc(m.id) + '"' + (cls ? ' class="' + cls + '"' : '') + '><i class="talk-stamp" aria-hidden="true">' + (m.isAuthor ? '生' : '') + '</i><p class="talk-by"><b>' + esc(m.author) + '</b>' + (m.isAuthor ? '<em>' + esc(m.role) + '</em>' : '') + rep + site + '<time datetime="' + esc(m.date.replace(' ', 'T')) + '">' + esc(m.date.replace(/-/g, '.')) + '</time></p><p class="talk-text">' + richTextHTML(m.text) + '</p></li>';
+  }
+  function groupThreads(items) {
+    var byId = {}, threads = [], rootOf = {};
+    items.forEach(function (m) { byId[m.id] = m; });
+    function findRoot(m) {
+      if (rootOf[m.id]) return rootOf[m.id];
+      var cur = m, guard = 0;
+      while (cur.parentId && byId[cur.parentId] && guard < 12) { cur = byId[cur.parentId]; guard++; }
+      rootOf[m.id] = cur.id;
+      return cur.id;
+    }
+    var map = {};
+    items.forEach(function (m) {
+      var rid = findRoot(m);
+      if (!map[rid]) { map[rid] = { root: byId[rid], replies: [] }; threads.push(map[rid]); }
+      if (m.id !== rid) map[rid].replies.push(m);
+    });
+    return threads;
+  }
   function oldHTML(o) {
-    return '<section class="talk-old" aria-label="' + esc(o.label) + '，只读"><h3>' + esc(o.label) + '<small>只读</small></h3><ol>' + o.items.map(function (m) {
-      return '<li id="' + esc(m.id) + '"' + (m.isAuthor ? ' class="mine"' : '') + '><i class="talk-stamp" aria-hidden="true">' + (m.isAuthor ? '生' : '') + '</i><p class="talk-by"><b>' + esc(m.author) + '</b>' + (m.isAuthor ? '<em>' + esc(m.role) + '</em>' : '') + '<time datetime="' + esc(m.date.replace(' ', 'T')) + '">' + esc(m.date.replace(/-/g, '.')) + '</time></p><p class="talk-text">' + esc(m.text) + '</p></li>';
-    }).join('') + '</ol></section>';
+    var items = o.items || [], threads = groupThreads(items);
+    var threaded = threads.some(function (th) { return th.replies.length > 0; });
+    var limit = o.collapseAfter || 5;
+    var shouldFold = threads.length > limit || items.length > 6;
+    var head = shouldFold ? threads.slice(0, limit) : threads;
+    var rest = shouldFold ? threads.slice(limit) : [];
+    var restCount = rest.reduce(function (acc, th) { return acc + 1 + th.replies.length; }, 0);
+    var countText = items.length > 4 ? '共 ' + items.length + ' 条 · 只读' : '只读';
+    var renderList = function (list) {
+      if (!threaded) return '<ol class="talk-old-list">' + list.map(function (th) { return oldItemHTML(th.root, false); }).join('') + '</ol>';
+      return '<ol class="talk-old-list is-threaded">' + list.map(function (th) {
+        var r = th.replies.length ? '<ol class="talk-replies">' + th.replies.map(function (m) { return oldItemHTML(m, true); }).join('') + '</ol>' : '';
+        return '<li class="talk-thread"><div class="talk-thread-root">' + oldItemHTML(th.root, false).replace(/^<li\b/, '<div').replace(/<\/li>$/, '</div>') + '</div>' + r + '</li>';
+      }).join('') + '</ol>';
+    };
+    var moreHTML = rest.length
+      ? '<div class="talk-old-rest" hidden>' + renderList(rest) + '</div>' +
+        '<button class="talk-old-toggle" type="button" aria-expanded="false" data-rest="' + restCount + '"><span>展开其余 ' + restCount + ' 条旧站留档</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>'
+      : '';
+    return '<section class="talk-old' + (rest.length ? ' has-more' : '') + '" aria-label="' + esc(o.label) + '，只读"><h3>' + esc(o.label) + '<small>' + esc(countText) + '</small></h3>' + renderList(head) + moreHTML + '</section>';
   }
   function html(id, x) {
     if (!has(id, x)) return ''; var kind = kindOf(id, x), term = termOf(id, x), old = OLD[term];
@@ -41,7 +111,13 @@ window.Talk = function (opt) {
     leave(); var root = $('.post-comments', el); if (!root) return; if ($('.lock-card', el)) { root.remove(); return; } // 信封没拆开，不露评论
     var P = page = { root: root, sc: sc, box: $('.giscus', root), n: $('.talk-n', root), note: $('.talk-note', root), sheet: $('.talk-sheet', root), fold: $('.talk-fold', root), route: location.hash, frame: null, seen: false };
     if (id === 'links') { P.over = new IntersectionObserver(function (es) { sc.classList.toggle('talking', es[es.length - 1].isIntersecting); }, { root: sc, rootMargin: '0px 0px -72% 0px' }); P.over.observe(root); } // 翻到留言这儿，找人的细栏先收上去
-    P.click = function (e) { if (e.target.closest('.talk-fold')) fold(P); else if (e.target.closest('.talk-again')) mount(P); }; root.addEventListener('click', P.click);
+    P.click = function (e) {
+      var tog = e.target.closest('.talk-old-toggle');
+      if (tog) return toggleOld(P, tog);
+      if (e.target.closest('.talk-fold')) fold(P);
+      else if (e.target.closest('.talk-again')) mount(P);
+    };
+    root.addEventListener('click', P.click);
     state(P, 'idle'); P.n.textContent = ''; root.removeAttribute('data-some'); if (root.hasAttribute('data-folded') !== folded) show(P);
     P.t = setTimeout(function () { // 等纸铺开、字站稳了再说，不跟换页抢
       if (page !== P) return;
@@ -90,6 +166,21 @@ window.Talk = function (opt) {
     P.note.innerHTML = '<svg viewBox="0 0 88 60" aria-hidden="true"><path class="a" d="M4 12l78-4 2 44-79 4z"/><path class="b" d="M4 12l41 25L82 8"/><path class="c" d="M60 40l9-2 3 8-10 3z"/></svg><div><p><b>' + (lost ? '评论没连上' : '评论在线上那份里') + '</b>' + (lost ? 'Giscus 或 GitHub 这会儿到不了，正文不受影响。' : '打开 syal.site，用 GitHub 登录就能写。') + '</p><p class="talk-acts">' + (lost ? '<button class="talk-again" type="button">再试一次</button>' : '') + '<a href="' + BOARD + '" target="_blank" rel="noopener" title="' + SET.repo + '">去 GitHub Discussions 看</a></p></div>';
     P.note.hidden = false; state(P, why); if (!lost) return;
     if (!P.again) { P.again = function () { if (page === P && !P.seen) mount(P); }; addEventListener('online', P.again); }
+  }
+
+  function toggleOld(P, btn) {
+    var box = btn.closest('.talk-old'); if (!box) return;
+    var rest = $('.talk-old-rest', box); if (!rest) return;
+    var open = rest.hidden;
+    rest.hidden = !open;
+    box.toggleAttribute('data-old-open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var label = $('span', btn);
+    if (label) label.textContent = open ? '收起旧站留档' : '展开其余 ' + (btn.dataset.rest || '') + ' 条旧站留档';
+    if (!open) {
+      var top = box.getBoundingClientRect().top;
+      if (top < 80) P.sc.scrollTo({ top: Math.max(0, P.sc.scrollTop + top - 110), behavior: still.matches ? 'auto' : 'smooth' });
+    }
   }
 
   function show(P) { P.root.toggleAttribute('data-folded', folded); P.fold.setAttribute('aria-expanded', !folded); P.fold.setAttribute('aria-label', folded ? '展开评论' : '折起评论'); P.sheet.firstElementChild.inert = folded; }
