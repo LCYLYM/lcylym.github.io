@@ -1,0 +1,188 @@
+{
+  "buildId": "ed2236ba",
+  "durationMs": 2447,
+  "counts": {
+    "essays": 5,
+    "keep": 12,
+    "sys": 9,
+    "fun": 15
+  },
+  "entry": {
+    "indexHtml": {
+      "raw": 11626,
+      "br": 3436,
+      "criticalCssRaw": 7774
+    },
+    "appHome": {
+      "rel": "assets/app-home.94d19d96.js",
+      "hash": "94d19d96",
+      "raw": 99273,
+      "gz": 38044,
+      "br": 32886
+    },
+    "texJs": {
+      "rel": "assets/tex.3ab41f9e.js",
+      "raw": 45276
+    },
+    "roomPoster": {
+      "rel": "assets/room-poster.256d361a.webp",
+      "raw": 57890
+    },
+    "roomVideo": {
+      "rel": "assets/indoor-reading-breathing-720p.93033423.webm",
+      "raw": 594963
+    },
+    "sw": {
+      "rel": "sw.js",
+      "raw": 2302
+    }
+  },
+  "lazyChunks": {
+    "style": {
+      "rel": "assets/chunk-style.09ce3182.css",
+      "hash": "09ce3182",
+      "raw": 86056,
+      "gz": 19806,
+      "br": 17160
+    },
+    "catalog": {
+      "rel": "assets/chunk-catalog.17ccaaa4.js",
+      "hash": "17ccaaa4",
+      "raw": 73446,
+      "gz": 36121,
+      "br": 29832
+    },
+    "reader": {
+      "rel": "assets/chunk-reader.06d50eed.js",
+      "hash": "06d50eed",
+      "raw": 84896,
+      "gz": 31355,
+      "br": 27336
+    },
+    "links": {
+      "rel": "assets/chunk-links.7ff0bad2.js",
+      "hash": "7ff0bad2",
+      "raw": 29441,
+      "gz": 11187,
+      "br": 9394
+    },
+    "comments": {
+      "rel": "assets/chunk-comments.890a8e21.js",
+      "hash": "890a8e21",
+      "raw": 45036,
+      "gz": 15633,
+      "br": 12962
+    },
+    "search": {
+      "rel": "assets/chunk-search.9ffe7f57.js",
+      "hash": "9ffe7f57",
+      "raw": 11379,
+      "gz": 4801,
+      "br": 4103
+    },
+    "polish": {
+      "rel": "assets/chunk-polish.2ec56d37.js",
+      "hash": "2ec56d37",
+      "raw": 56433,
+      "gz": 21994,
+      "br": 19283
+    }
+  },
+  "goPage": {
+    "css": {
+      "rel": "assets/go-bundle.880a06e7.css",
+      "hash": "880a06e7",
+      "raw": 7340,
+      "gz": 2607,
+      "br": 2285
+    },
+    "js": {
+      "rel": "assets/go-bundle.f0dc2956.js",
+      "hash": "f0dc2956",
+      "raw": 98726,
+      "gz": 44950,
+      "br": 37479
+    }
+  },
+  "media": {
+    "tools": {
+      "ffmpeg": true,
+      "cwebp": true,
+      "python3": true
+    },
+    "items": [
+      {
+        "name": "room-video",
+        "origBytes": 8214188,
+        "outBytes": 594963,
+        "savedPct": 92.8,
+        "outRel": "assets/indoor-reading-breathing-720p.93033423.webm",
+        "note": "VP9 2-pass 720p24 crf40"
+      },
+      {
+        "name": "room-poster-webp",
+        "origBytes": 205769,
+        "outBytes": 57890,
+        "savedPct": 71.9,
+        "outRel": "assets/room-poster.256d361a.webp",
+        "note": "1280x720 cwebp q78"
+      },
+      {
+        "name": "room-poster-jpg-fallback",
+        "origBytes": 205769,
+        "outBytes": 109859,
+        "savedPct": 46.6,
+        "outRel": "assets/room-poster.jpg",
+        "note": "1280x720 progressive jpeg"
+      },
+      {
+        "name": "art-paper",
+        "origBytes": 263250,
+        "outBytes": 34974,
+        "savedPct": 86.7,
+        "outRel": "assets/art/paper.7e7c3e00.webp",
+        "note": "256x256 cwebp q75 alpha_q60"
+      },
+      {
+        "name": "art-speck",
+        "origBytes": 194230,
+        "outBytes": 56406,
+        "savedPct": 71,
+        "outRel": "assets/art/speck.76f28cc6.webp",
+        "note": "256x256 cwebp q75 alpha_q60"
+      },
+      {
+        "name": "tex.js",
+        "origBytes": 182572,
+        "outBytes": 45276,
+        "savedPct": 75.2,
+        "outRel": "assets/tex.3ab41f9e.js",
+        "note": "paper512@q70 + grain320@q68 + avatar415@q74"
+      },
+      {
+        "name": "og-icon.png",
+        "origBytes": 489340,
+        "outBytes": 49183,
+        "savedPct": 89.9,
+        "outRel": "og-icon.png",
+        "note": "RGB 256-color palette PNG"
+      },
+      {
+        "name": "icon-192.png",
+        "origBytes": 62606,
+        "outBytes": 7236,
+        "savedPct": 88.4,
+        "outRel": "icon-192.png",
+        "note": "RGB 256-color palette PNG"
+      },
+      {
+        "name": "apple-touch-icon.png",
+        "origBytes": 53997,
+        "outBytes": 6487,
+        "savedPct": 88,
+        "outRel": "apple-touch-icon.png",
+        "note": "RGB 256-color palette PNG"
+      }
+    ]
+  }
+}
