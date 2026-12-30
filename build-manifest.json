@@ -1,6 +1,6 @@
 {
-  "buildId": "ed2236ba",
-  "durationMs": 2447,
+  "buildId": "efa54b86",
+  "durationMs": 4692,
   "counts": {
     "essays": 5,
     "keep": 12,
@@ -9,16 +9,16 @@
   },
   "entry": {
     "indexHtml": {
-      "raw": 11626,
-      "br": 3436,
-      "criticalCssRaw": 7774
+      "raw": 12378,
+      "br": 3652,
+      "criticalCssRaw": 8492
     },
     "appHome": {
-      "rel": "assets/app-home.94d19d96.js",
-      "hash": "94d19d96",
-      "raw": 99273,
-      "gz": 38044,
-      "br": 32886
+      "rel": "assets/app-home.77535df4.js",
+      "hash": "77535df4",
+      "raw": 101376,
+      "gz": 38772,
+      "br": 33532
     },
     "texJs": {
       "rel": "assets/tex.3ab41f9e.js",
@@ -34,16 +34,16 @@
     },
     "sw": {
       "rel": "sw.js",
-      "raw": 2302
+      "raw": 3201
     }
   },
   "lazyChunks": {
     "style": {
-      "rel": "assets/chunk-style.09ce3182.css",
-      "hash": "09ce3182",
-      "raw": 86056,
-      "gz": 19806,
-      "br": 17160
+      "rel": "assets/chunk-style.90654e6b.css",
+      "hash": "90654e6b",
+      "raw": 90720,
+      "gz": 21027,
+      "br": 18187
     },
     "catalog": {
       "rel": "assets/chunk-catalog.17ccaaa4.js",
@@ -81,11 +81,11 @@
       "br": 4103
     },
     "polish": {
-      "rel": "assets/chunk-polish.2ec56d37.js",
-      "hash": "2ec56d37",
-      "raw": 56433,
-      "gz": 21994,
-      "br": 19283
+      "rel": "assets/chunk-polish.5eefb34c.js",
+      "hash": "5eefb34c",
+      "raw": 56579,
+      "gz": 22046,
+      "br": 19339
     }
   },
   "goPage": {
@@ -107,8 +107,8 @@
   "media": {
     "tools": {
       "ffmpeg": true,
-      "cwebp": true,
-      "python3": true
+      "cwebp": false,
+      "python3": false
     },
     "items": [
       {
@@ -117,7 +117,9 @@
         "outBytes": 594963,
         "savedPct": 92.8,
         "outRel": "assets/indoor-reading-breathing-720p.93033423.webm",
-        "note": "VP9 2-pass 720p24 crf40"
+        "note": "VP9 2-pass 720p24 crf40",
+        "cache": "436de395300ca969.webm",
+        "sha256": "9303342326a966c6808f20b1a2a75de8bed9335337b60f6d412213b393c2c72c"
       },
       {
         "name": "room-poster-webp",
@@ -125,7 +127,9 @@
         "outBytes": 57890,
         "savedPct": 71.9,
         "outRel": "assets/room-poster.256d361a.webp",
-        "note": "1280x720 cwebp q78"
+        "note": "1280x720 cwebp q78",
+        "cache": "a171446248cc0cc3.webp",
+        "sha256": "256d361ad526e028b43afb79f07a1bbcfed8c313bab3b8686d96be99b1ed2799"
       },
       {
         "name": "room-poster-jpg-fallback",
@@ -133,7 +137,9 @@
         "outBytes": 109859,
         "savedPct": 46.6,
         "outRel": "assets/room-poster.jpg",
-        "note": "1280x720 progressive jpeg"
+        "note": "1280x720 progressive jpeg",
+        "cache": "42853063785b7247.jpg",
+        "sha256": "43a289216c18d10d36f9bd78c5f466c76cacd2da309f3297f00d0b66a32e94a2"
       },
       {
         "name": "art-paper",
@@ -141,7 +147,9 @@
         "outBytes": 34974,
         "savedPct": 86.7,
         "outRel": "assets/art/paper.7e7c3e00.webp",
-        "note": "256x256 cwebp q75 alpha_q60"
+        "note": "256x256 cwebp q75 alpha_q60",
+        "cache": "22b55e1558f5e48e.webp",
+        "sha256": "7e7c3e007abe2bb860bb5fbc08c1d523f7ce728fed010f34178bc0a1a78e085f"
       },
       {
         "name": "art-speck",
@@ -149,7 +157,9 @@
         "outBytes": 56406,
         "savedPct": 71,
         "outRel": "assets/art/speck.76f28cc6.webp",
-        "note": "256x256 cwebp q75 alpha_q60"
+        "note": "256x256 cwebp q75 alpha_q60",
+        "cache": "9bf6b9ad1a80e71b.webp",
+        "sha256": "76f28cc69509f908bc55229a4505f5cf1c851ebec62959a72ddbd629f9aa9c77"
       },
       {
         "name": "tex.js",
@@ -157,7 +167,9 @@
         "outBytes": 45276,
         "savedPct": 75.2,
         "outRel": "assets/tex.3ab41f9e.js",
-        "note": "paper512@q70 + grain320@q68 + avatar415@q74"
+        "note": "paper512@q70 + grain320@q68 + avatar415@q74",
+        "cache": "5270a67b3ceb572b.js",
+        "sha256": "3ab41f9ead7f6fb6cdef189ab68d8dba0e039be138aceb9915e6c9d2108484d0"
       },
       {
         "name": "og-icon.png",
@@ -165,7 +177,9 @@
         "outBytes": 49183,
         "savedPct": 89.9,
         "outRel": "og-icon.png",
-        "note": "RGB 256-color palette PNG"
+        "note": "RGB 256-color palette PNG",
+        "cache": "efda75c97aa339dd.png",
+        "sha256": "b7dc9924cdaadb97e61c47f70a267f3bf916a9e7eed93306eca023aa287d4beb"
       },
       {
         "name": "icon-192.png",
@@ -173,7 +187,9 @@
         "outBytes": 7236,
         "savedPct": 88.4,
         "outRel": "icon-192.png",
-        "note": "RGB 256-color palette PNG"
+        "note": "RGB 256-color palette PNG",
+        "cache": "9a3e4ddcb3c3e4dc.png",
+        "sha256": "dc1d522966e7ae6624c715ef1a51521fc0436218f6a15903844ee8240a10a4cf"
       },
       {
         "name": "apple-touch-icon.png",
@@ -181,7 +197,9 @@
         "outBytes": 6487,
         "savedPct": 88,
         "outRel": "apple-touch-icon.png",
-        "note": "RGB 256-color palette PNG"
+        "note": "RGB 256-color palette PNG",
+        "cache": "d4e6bc48e14f3252.png",
+        "sha256": "e3fc206b4f2a666fc8819e72981777c5680198128b5b40932c998cbe15c57f78"
       }
     ]
   }
