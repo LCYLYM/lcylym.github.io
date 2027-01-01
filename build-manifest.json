@@ -1,6 +1,6 @@
 {
-  "buildId": "efa54b86",
-  "durationMs": 4692,
+  "buildId": "cef0e146",
+  "durationMs": 3221,
   "counts": {
     "essays": 5,
     "keep": 12,
@@ -10,15 +10,15 @@
   "entry": {
     "indexHtml": {
       "raw": 12378,
-      "br": 3652,
+      "br": 3637,
       "criticalCssRaw": 8492
     },
     "appHome": {
-      "rel": "assets/app-home.77535df4.js",
-      "hash": "77535df4",
+      "rel": "assets/app-home.51c90fc5.js",
+      "hash": "51c90fc5",
       "raw": 101376,
-      "gz": 38772,
-      "br": 33532
+      "gz": 38771,
+      "br": 33518
     },
     "texJs": {
       "rel": "assets/tex.3ab41f9e.js",
@@ -39,11 +39,11 @@
   },
   "lazyChunks": {
     "style": {
-      "rel": "assets/chunk-style.90654e6b.css",
-      "hash": "90654e6b",
-      "raw": 90720,
-      "gz": 21027,
-      "br": 18187
+      "rel": "assets/chunk-style.68c53455.css",
+      "hash": "68c53455",
+      "raw": 91348,
+      "gz": 21150,
+      "br": 18306
     },
     "catalog": {
       "rel": "assets/chunk-catalog.17ccaaa4.js",
@@ -60,11 +60,11 @@
       "br": 27336
     },
     "links": {
-      "rel": "assets/chunk-links.7ff0bad2.js",
-      "hash": "7ff0bad2",
-      "raw": 29441,
-      "gz": 11187,
-      "br": 9394
+      "rel": "assets/chunk-links.dfda59ca.js",
+      "hash": "dfda59ca",
+      "raw": 30200,
+      "gz": 11431,
+      "br": 9617
     },
     "comments": {
       "rel": "assets/chunk-comments.890a8e21.js",
@@ -97,18 +97,18 @@
       "br": 2285
     },
     "js": {
-      "rel": "assets/go-bundle.f0dc2956.js",
-      "hash": "f0dc2956",
-      "raw": 98726,
-      "gz": 44950,
-      "br": 37479
+      "rel": "assets/go-bundle.b1c5cf81.js",
+      "hash": "b1c5cf81",
+      "raw": 99304,
+      "gz": 45137,
+      "br": 37600
     }
   },
   "media": {
     "tools": {
       "ffmpeg": true,
-      "cwebp": false,
-      "python3": false
+      "cwebp": true,
+      "python3": true
     },
     "items": [
       {
