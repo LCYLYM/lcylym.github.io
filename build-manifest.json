@@ -1,6 +1,6 @@
 {
-  "buildId": "57dfbe8f",
-  "durationMs": 2091,
+  "buildId": "22ae6424",
+  "durationMs": 9030,
   "counts": {
     "essays": 5,
     "keep": 12,
@@ -10,15 +10,15 @@
   "entry": {
     "indexHtml": {
       "raw": 12378,
-      "br": 3637,
+      "br": 3648,
       "criticalCssRaw": 8492
     },
     "appHome": {
-      "rel": "assets/app-home.fa435880.js",
-      "hash": "fa435880",
-      "raw": 101376,
-      "gz": 38771,
-      "br": 33540
+      "rel": "assets/app-home.01c33804.js",
+      "hash": "01c33804",
+      "raw": 105796,
+      "gz": 40667,
+      "br": 35061
     },
     "texJs": {
       "rel": "assets/tex.3ab41f9e.js",
@@ -86,6 +86,20 @@
       "raw": 56579,
       "gz": 22046,
       "br": 19339
+    },
+    "fete": {
+      "rel": "assets/chunk-fete.76724574.js",
+      "hash": "76724574",
+      "raw": 83761,
+      "gz": 33198,
+      "br": 28642
+    },
+    "feteStyle": {
+      "rel": "assets/chunk-fete-style.b61ab283.css",
+      "hash": "b61ab283",
+      "raw": 10315,
+      "gz": 3095,
+      "br": 2701
     }
   },
   "goPage": {
