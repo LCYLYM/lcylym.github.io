@@ -1,6 +1,6 @@
 {
-  "buildId": "22ae6424",
-  "durationMs": 9030,
+  "buildId": "8ccfd927",
+  "durationMs": 2741,
   "counts": {
     "essays": 5,
     "keep": 12,
@@ -10,15 +10,15 @@
   "entry": {
     "indexHtml": {
       "raw": 12378,
-      "br": 3648,
+      "br": 3633,
       "criticalCssRaw": 8492
     },
     "appHome": {
-      "rel": "assets/app-home.01c33804.js",
-      "hash": "01c33804",
+      "rel": "assets/app-home.7e352fa2.js",
+      "hash": "7e352fa2",
       "raw": 105796,
-      "gz": 40667,
-      "br": 35061
+      "gz": 40668,
+      "br": 35086
     },
     "texJs": {
       "rel": "assets/tex.3ab41f9e.js",
@@ -60,11 +60,11 @@
       "br": 27336
     },
     "links": {
-      "rel": "assets/chunk-links.a826f620.js",
-      "hash": "a826f620",
-      "raw": 30175,
-      "gz": 11421,
-      "br": 9594
+      "rel": "assets/chunk-links.b2b1d2b2.js",
+      "hash": "b2b1d2b2",
+      "raw": 30198,
+      "gz": 11434,
+      "br": 9598
     },
     "comments": {
       "rel": "assets/chunk-comments.890a8e21.js",
@@ -111,11 +111,11 @@
       "br": 2285
     },
     "js": {
-      "rel": "assets/go-bundle.0f5a85b1.js",
-      "hash": "0f5a85b1",
-      "raw": 99279,
-      "gz": 45123,
-      "br": 37630
+      "rel": "assets/go-bundle.e932a5c4.js",
+      "hash": "e932a5c4",
+      "raw": 99302,
+      "gz": 45134,
+      "br": 37605
     }
   },
   "media": {
